@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Script Viewer // NEXUS RAW</title>
+    <style>
+        body {
+            background: #090b10;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            padding: 30px 16px;
+        }
+        .container { max-width: 960px; margin: 0 auto; }
+        .top-bar {
+            background: #111622;
+            border: 1px solid rgba(0, 242, 254, 0.25);
+            padding: 18px 22px;
+            border-radius: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        h2 { margin: 0; color: #00f2fe; font-size: 20px; }
+        .meta { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+        .actions { display: flex; gap: 10px; }
+        button, a.btn {
+            background: #00f2fe;
+            color: #05080f;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        a.btn-raw { background: #00e676; }
+        pre {
+            background: #06080d;
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            padding: 20px;
+            overflow-x: auto;
+            color: #38bdf8;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="top-bar">
+        <div>
+            <h2 id="title">กำลังโหลดสคริปต์...</h2>
+            <div class="meta" id="metaInfo">-</div>
+        </div>
+        <div class="actions">
+            <button onclick="copyLoadstring()">คัดลอก Loadstring</button>
+            <a class="btn btn-raw" id="rawBtn" href="#" target="_blank">เปิดไฟล์ Raw (.txt)</a>
+            <a class="btn" style="background:#334155;color:#fff;" href="/">+ สร้างสคริปต์ใหม่</a>
+        </div>
+    </div>
+    <pre id="codeDisplay">-- กำลังดึงข้อมูล...</pre>
+</div>
+<script>
+    const id = window.location.pathname.split('/').pop();
+    const rawLink = `${window.location.origin}/raw/${id}`;
+    document.getElementById('rawBtn').href = rawLink;
+
+    fetch(`/api/script/${id}`)
+        .then(r => r.json())
+        .then(data => {
+            if (!data.success) {
+                document.getElementById('title').textContent = 'ไม่พบสคริปต์หรือหมดอายุแล้ว';
+                document.getElementById('codeDisplay').textContent = '-- ' + (data.error || 'Error');
+                return;
+            }
+            document.getElementById('title').textContent = data.meta.title;
+            document.getElementById('metaInfo').textContent = `ID: ${id}.txt | จำนวน: ${data.meta.lines} บรรทัด | เข้าชม: ${data.meta.views} ครั้ง`;
+            document.getElementById('codeDisplay').textContent = data.code;
+        });
+
+    function copyLoadstring() {
+        navigator.clipboard.writeText(`loadstring(game:HttpGet("${rawLink}"))()`);
+        alert('คัดลอกคำสั่ง Loadstring สำหรับ Roblox เรียบร้อยแล้ว!');
+    }
+</script>
+</body>
+</html>

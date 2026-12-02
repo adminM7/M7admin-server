@@ -1,0 +1,12 @@
+{
+  "name": "roblox-script-hub-pro",
+  "version": "2.0.0",
+  "description": "Advanced Roblox Lua Script Raw Hosting & Code Formatter",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
