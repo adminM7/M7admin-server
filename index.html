@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS RAW // Roblox Script Cloud Host</title>
+    <style>
+        :root {
+            --bg-dark: #090b10;
+            --card-bg: rgba(17, 22, 34, 0.85);
+            --border-glow: rgba(0, 242, 254, 0.25);
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --accent: #00e676;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top right, #111b33, var(--bg-dark) 60%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 30px 16px;
+        }
+        .wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: #05080f;
+            font-size: 20px;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.4);
+        }
+        .brand h1 {
+            font-size: 22px;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .brand span { font-size: 12px; color: var(--text-muted); display: block; }
+        .status-pill {
+            background: rgba(0, 230, 118, 0.12);
+            border: 1px solid rgba(0, 230, 118, 0.35);
+            color: var(--accent);
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 24px;
+        }
+        @media (max-width: 880px) {
+            .grid-layout { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 22px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+        }
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .editor-stats {
+            font-size: 12px;
+            color: var(--primary);
+            font-family: monospace;
+            background: rgba(0, 242, 254, 0.08);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+        .editor-box {
+            position: relative;
+            display: flex;
+            background: #06080d;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 400px;
+        }
+        .line-numbers {
+            width: 48px;
+            background: #0b0f19;
+            color: #475569;
+            padding: 14px 8px;
+            text-align: right;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            user-select: none;
+            overflow: hidden;
+            border-right: 1px solid #1e293b;
+        }
+        textarea {
+            flex: 1;
+            background: transparent;
+            color: #38bdf8;
+            border: none;
+            padding: 14px;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+            white-space: pre;
+            overflow: auto;
+        }
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        .btn-mini {
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-mini:hover { background: #334155; border-color: var(--primary); }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        input[type="text"], select {
+            width: 100%;
+            background: #06080d;
+            border: 1px solid #1e293b;
+            color: #fff;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+        input[type="text"]:focus, select:focus { border-color: var(--primary); }
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            font-size: 13px;
+        }
+        .btn-create {
+            width: 100%;
+            margin-top: 18px;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #04070d;
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0, 242, 254, 0.35);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .btn-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 26px rgba(0, 242, 254, 0.55);
+        }
+        .result-panel {
+            margin-top: 24px;
+            display: none;
+            border-color: var(--accent);
+        }
+        .result-panel h3 { color: var(--accent); margin-bottom: 14px; font-size: 16px; }
+        .copy-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .copy-row input { font-family: monospace; color: var(--accent); }
+        .btn-copy {
+            background: var(--accent);
+            color: #05080f;
+            border: none;
+            padding: 0 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .history-list {
+            margin-top: 16px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+        .history-item {
+            background: #06080d;
+            border: 1px solid #1e293b;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+        .history-item a { color: var(--primary); text-decoration: none; font-weight: bold; }
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--accent);
+            color: #05080f;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            display: none;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <header>
+        <div class="brand">
+            <div class="logo-badge">NX</div>
+            <div>
+                <h1>NEXUS RAW HOST PRO</h1>
+                <span>ระบบสร้างไฟล์ .TXT & ลิงก์สคริปต์ Roblox อัตโนมัติระดับโปร</span>
+            </div>
+        </div>
+        <div class="status-pill">● SYSTEM ONLINE // RAW READY</div>
+    </header>
+
+    <div class="grid-layout">
+        <div class="card">
+            <div class="editor-header">
+                <strong>วางโค้ดสคริปต์ Lua ของคุณที่นี่</strong>
+                <div class="editor-stats" id="liveStats">บรรทัด: 1 | ตัวอักษร: 0</div>
+            </div>
+
+            <div class="editor-box">
+                <div class="line-numbers" id="lineNumbers">1</div>
+                <textarea id="codeInput" spellcheck="false" placeholder="-- วางสคริปต์ Roblox Lua ที่นี่...&#10;local Players = game:GetService('Players')&#10;print('Loaded Script Successfully!')"></textarea>
+            </div>
+
+            <div class="toolbar">
+                <button class="btn-mini" onclick="insertSample()">ใส่โค้ดตัวอย่าง</button>
+                <button class="btn-mini" onclick="document.getElementById('fileUpload').click()">อัปโหลดไฟล์ .lua / .txt</button>
+                <button class="btn-mini" onclick="clearCode()">ล้างหน้าจอ</button>
+                <input type="file" id="fileUpload" accept=".lua,.txt" style="display:none" onchange="handleFileUpload(event)">
+            </div>
+
+            <div class="card result-panel" id="resultPanel">
+                <h3>สร้างไฟล์ .TXT และลิงก์สำเร็จ!</h3>
+                <div class="form-group">
+                    <label>ลิงก์ Raw (เปิดแล้วเห็นโค้ดทันที - ใช้กับ Roblox):</label>
+                    <div class="copy-row">
+                        <input type="text" id="rawUrlOut" readonly>
+                        <button class="btn-copy" onclick="copyValue('rawUrlOut')">คัดลอก Raw</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>คำสั่ง Loadstring พร้อมรันในตัวรัน (Executor):</label>
+                    <div class="copy-row">
+                        <input type="text" id="loadstringOut" readonly>
+                        <button class="btn-copy" onclick="copyValue('loadstringOut')">คัดลอกสคริปต์</button>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom:0">
+                    <label>ลิงก์หน้าพรีวิวโค้ดแบบสวยงาม (ส่งให้เพื่อนดู):</label>
+                    <div class="copy-row" style="margin-bottom:0">
+                        <input type="text" id="viewUrlOut" readonly>
+                        <button class="btn-copy" style="background:#38bdf8" onclick="window.open(document.getElementById('viewUrlOut').value, '_blank')">เปิดดูหน้าเว็บ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <h3 style="margin-bottom:16px; font-size:16px; color:var(--primary);">ตั้งค่าระบบ & จัดเรียงโค้ด</h3>
+
+                <div class="form-group">
+                    <label>ชื่อสคริปต์ (Script Title)</label>
+                    <input type="text" id="scriptTitle" placeholder="เช่น Blox Fruits Auto Farm V2">
+                </div>
+
+                <div class="form-group">
+                    <label>ตั้งชื่อลิงก์เอง (ไม่ใส่ = สุ่มอัตโนมัติ)</label>
+                    <input type="text" id="customId" placeholder="เช่น my-script-vip">
+                </div>
+
+                <div class="form-group">
+                    <label>ตั้งเวลาหมดอายุไฟล์ .txt</label>
+                    <select id="expireMinutes">
+                        <option value="0">ถาวร (ไม่มีวันหมดอายุ)</option>
+                        <option value="10">10 นาที (ทดสอบสคริปต์)</option>
+                        <option value="60">1 ชั่วโมง</option>
+                        <option value="1440">24 ชั่วโมง (1 วัน)</option>
+                    </select>
+                </div>
+
+                <div class="toggle-row">
+                    <span>สแกน & จัดย่อหน้าโค้ดอัตโนมัติ</span>
+                    <input type="checkbox" id="autoIndent" checked>
+                </div>
+                <div class="toggle-row">
+                    <span>ลบคอมเมนต์ (--) ออกทั้งหมด</span>
+                    <input type="checkbox" id="removeComments">
+                </div>
+
+                <button class="btn-create" onclick="createScript()">สร้างไฟล์ .TXT & รับลิงก์</button>
+            </div>
+
+            <div class="card" style="margin-top:20px;">
+                <h3 style="font-size:15px; color:var(--text-main);">ประวัติลิงก์ที่สร้างล่าสุด</h3>
+                <div class="history-list" id="historyList">
+                    <div style="color:var(--text-muted); font-size:12px; margin-top:8px;">ยังไม่มีประวัติการสร้างลิงก์</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast">คัดลอกลงคลิปบอร์ดแล้ว!</div>
+
+<script>
+    const codeInput = document.getElementById('codeInput');
+    const lineNumbers = document.getElementById('lineNumbers');
+    const liveStats = document.getElementById('liveStats');
+
+    function updateEditorUI() {
+        const val = codeInput.value;
+        const lines = val.split('\n').length;
+        lineNumbers.innerHTML = Array.from({length: lines}, (_, i) => i + 1).join('<br>');
+        liveStats.textContent = `บรรทัด: ${lines} | ตัวอักษร: ${val.length}`;
+    }
+
+    codeInput.addEventListener('input', updateEditorUI);
+    codeInput.addEventListener('scroll', () => {
+        lineNumbers.scrollTop = codeInput.scrollTop;
+    });
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.style.display = 'block';
+        setTimeout(() => t.style.display = 'none', 2500);
+    }
+
+    function insertSample() {
+        codeInput.value = `-- Roblox Script Example\nlocal Players = game:GetService("Players")\nlocal LocalPlayer = Players.LocalPlayer\n\nif LocalPlayer then\nprint("Welcome, " .. LocalPlayer.Name)\nend`;
+        updateEditorUI();
+    }
+
+    function clearCode() {
+        codeInput.value = '';
+        updateEditorUI();
+    }
+
+    function handleFileUpload(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            codeInput.value = ev.target.result;
+            if (!document.getElementById('scriptTitle').value) {
+                document.getElementById('scriptTitle').value = file.name.replace(/\.(lua|txt)$/i, '');
+            }
+            updateEditorUI();
+            showToast('โหลดไฟล์เข้าสู่ระบบแล้ว!');
+        };
+        reader.readAsText(file);
+    }
+
+    async function createScript() {
+        const code = codeInput.value;
+        if (!code.trim()) return showToast('กรุณาวางโค้ดสคริปต์ก่อนครับ!');
+
+        const payload = {
+            code,
+            title: document.getElementById('scriptTitle').value,
+            customId: document.getElementById('customId').value,
+            expireMinutes: document.getElementById('expireMinutes').value,
+            autoIndent: document.getElementById('autoIndent').checked,
+            removeComments: document.getElementById('removeComments').checked
+        };
+
+        const res = await fetch('/api/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!data.success) {
+            return alert(data.error || 'เกิดข้อผิดพลาด');
+        }
+
+        document.getElementById('rawUrlOut').value = data.rawUrl;
+        document.getElementById('loadstringOut').value = `loadstring(game:HttpGet("${data.rawUrl}"))()`;
+        document.getElementById('viewUrlOut').value = data.viewUrl;
+        document.getElementById('resultPanel').style.display = 'block';
+
+        saveHistory(data);
+        showToast('สร้างไฟล์ .TXT และจัดเรียงโค้ดสำเร็จ!');
+    }
+
+    function copyValue(id) {
+        const el = document.getElementById(id);
+        el.select();
+        navigator.clipboard.writeText(el.value);
+        showToast('คัดลอกเรียบร้อยแล้ว!');
+    }
+
+    function saveHistory(data) {
+        let hist = JSON.parse(localStorage.getItem('nx_history') || '[]');
+        hist.unshift({ title: data.stats.title, rawUrl: data.rawUrl, viewUrl: data.viewUrl, lines: data.stats.lines });
+        hist = hist.slice(0, 10);
+        localStorage.setItem('nx_history', JSON.stringify(hist));
+        renderHistory();
+    }
+
+    function renderHistory() {
+        const hist = JSON.parse(localStorage.getItem('nx_history') || '[]');
+        const box = document.getElementById('historyList');
+        if (hist.length === 0) return;
+        box.innerHTML = hist.map(item => `
+            <div class="history-item">
+                <div><strong>${item.title}</strong> (${item.lines} บรรทัด)</div>
+                <div style="margin-top:4px; display:flex; gap:10px;">
+                    <a href="${item.rawUrl}" target="_blank">[เปิด Raw .txt]</a>
+                    <a href="${item.viewUrl}" target="_blank" style="color:#00e676;">[หน้าพรีวิว]</a>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    renderHistory();
+</script>
+</body>
+</html>
