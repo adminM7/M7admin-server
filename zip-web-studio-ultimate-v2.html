@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZIP Web Studio Ultimate</title>
+<style>
+  :root {
+    --bg-main: #090b10;
+    --bg-panel: #111520;
+    --bg-card: #181d2d;
+    --border: #262e45;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --accent: #10b981;
+    --accent-hover: #059669;
+    --danger: #ef4444;
+    --danger-hover: #dc2626;
+    --warning: #f59e0b;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg-main); color: var(--text-main); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  
+  /* Top Header */
+  header {
+    background: linear-gradient(90deg, #0f172a 0%, #171e31 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.3px; }
+  .logo-badge { background: linear-gradient(135deg, #3b82f6, #8b5cf6); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; color: #fff; }
+  .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  
+  button, .btn {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  button:hover, .btn:hover { background: #232b42; border-color: #3b476b; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-accent { background: var(--accent); border-color: var(--accent); color: #052e16; }
+  .btn-accent:hover { background: var(--accent-hover); color: #fff; }
+  .btn-danger { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+  .btn-danger:hover { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 4px 9px; font-size: 0.78rem; border-radius: 6px; }
+  input[type="file"] { display: none; }
+
+  /* Link Bar */
+  .link-bar {
+    background: #0d111a;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .link-status { font-size: 0.8rem; color: var(--accent); white-space: nowrap; font-weight: 600; }
+  .link-input {
+    flex: 1;
+    background: #151b2b;
+    border: 1px solid var(--border);
+    color: #38bdf8;
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 0.84rem;
+    outline: none;
+  }
+
+  /* Main Workspace */
+  .workspace { flex: 1; display: flex; overflow: hidden; }
+  
+  /* File Explorer Sidebar */
+  .sidebar {
+    width: 240px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar-header {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .file-list { list-style: none; flex: 1; overflow-y: auto; }
+  .file-item {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-size: 0.85rem;
+    gap: 6px;
+  }
+  .file-item:hover { background: rgba(255,255,255,0.04); }
+  .file-item.active { background: rgba(59,130,246,0.18); border-left: 3px solid var(--primary); color: #93c5fd; font-weight: 600; }
+  .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .file-actions { display: flex; gap: 4px; opacity: 0.7; }
+  .file-item:hover .file-actions { opacity: 1; }
+  .icon-btn { background: transparent; border: none; padding: 2px 4px; color: var(--text-muted); font-size: 0.75rem; }
+  .icon-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
+
+  /* Editor Section */
+  .editor-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    min-width: 280px;
+  }
+  .editor-toolbar {
+    background: #141926;
+    border-bottom: 1px solid var(--border);
+    padding: 7px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .editor-tools-group { display: flex; gap: 5px; align-items: center; }
+  .find-bar {
+    background: #1a2133;
+    border-bottom: 1px solid var(--border);
+    padding: 6px 12px;
+    display: none;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .find-bar.show { display: flex; }
+  .find-bar input {
+    background: #0f1420;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 0.8rem;
+  }
+  .code-container { flex: 1; display: flex; position: relative; overflow: hidden; background: #0c0f17; }
+  .line-numbers {
+    width: 42px;
+    background: #0f131d;
+    color: #475569;
+    padding: 14px 6px;
+    text-align: right;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    user-select: none;
+    overflow: hidden;
+    border-right: 1px solid #1e2538;
+  }
+  textarea#codeEditor {
+    flex: 1;
+    background: transparent;
+    color: #e2e8f0;
+    border: none;
+    padding: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    resize: none;
+    outline: none;
+    tab-size: 2;
+    white-space: pre;
+    overflow: auto;
+  }
+
+  /* Preview Section */
+  .preview-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #1e2436;
+    min-width: 280px;
+  }
+  .preview-toolbar {
+    background: #141926;
+    border-bottom: 1px solid var(--border);
+    padding: 7px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .preview-canvas {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    background: #0b0e14;
+    overflow: auto;
+  }
+  iframe#previewFrame {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: #ffffff;
+    transition: width 0.25s ease, height 0.25s ease;
+  }
+  iframe#previewFrame.tablet { width: 768px; height: 95%; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+  iframe#previewFrame.mobile { width: 375px; height: 92%; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+
+  /* Fullscreen Published App Mode (No Edit Button) */
+  body.published-mode header,
+  body.published-mode .link-bar,
+  body.published-mode .sidebar,
+  body.published-mode .editor-section,
+  body.published-mode .preview-toolbar { display: none !important; }
+  body.published-mode .preview-section { width: 100vw; height: 100vh; }
+  body.published-mode iframe#previewFrame { width: 100% !important; height: 100% !important; border-radius: 0 !important; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+    display: none; justify-content: center; align-items: center; z-index: 1000; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px;
+    width: 100%; max-width: 620px; max-height: 85vh; display: flex; flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+  }
+  .modal-header {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; font-weight: 700;
+  }
+  .modal-body { padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 0.84rem; color: var(--text-muted); font-weight: 600; }
+  .form-group input {
+    background: #0c0f17; border: 1px solid var(--border); color: #fff;
+    padding: 9px 12px; border-radius: 8px; font-size: 0.9rem; outline: none;
+  }
+  .vault-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .vault-info h4 { font-size: 0.95rem; color: #fff; margin-bottom: 3px; }
+  .vault-info p { font-size: 0.78rem; color: var(--text-muted); }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; background: #1e293b; color: #fff;
+    border-left: 4px solid var(--accent); padding: 10px 16px; border-radius: 8px;
+    font-size: 0.86rem; box-shadow: 0 8px 24px rgba(0,0,0,0.5); z-index: 2000;
+    opacity: 0; transform: translateY(10px); transition: 0.2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 820px) {
+    .workspace { flex-direction: column; overflow-y: auto; }
+    .sidebar { width: 100%; height: 140px; border-right: none; border-bottom: 1px solid var(--border); }
+    .editor-section, .preview-section { min-height: 360px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span>⚡ ZIP Web Studio</span>
+    <span class="logo-badge">ULTIMATE VAULT</span>
+  </div>
+  <div class="toolbar">
+    <label for="fileUpload" class="btn btn-primary">📁 นำเข้า .ZIP / .HTML</label>
+    <input type="file" id="fileUpload" accept=".zip,.html,.htm,.css,.js">
+    <button onclick="runPreview()">▶️ รันพรีวิว</button>
+    <button class="btn-accent" onclick="saveAndGenerateLink()">🚀 บันทึก & สร้างลิงก์เว็บ</button>
+    <button onclick="openVaultModal()">🗄️ คลังไฟล์ในเว็บ (<span id="vaultCountBadge">0</span>)</button>
+    <button onclick="openAccountModal()" id="accountBtn">👤 บัญชีอีเมล</button>
+    <button onclick="openSettingsModal()">⚙️ ตั้งค่า</button>
+  </div>
+</header>
+
+<div class="link-bar">
+  <span class="link-status" id="linkStatusText">🔗 ลิงก์เว็บไซต์ของคุณ:</span>
+  <input type="text" class="link-input" id="shareUrlBox" readonly placeholder="อัปโหลดไฟล์หรือกด 'บันทึก & สร้างลิงก์เว็บ' เพื่อรับลิงก์เปิดใช้งานจริง...">
+  <button class="btn-sm" onclick="copyShareLink()">📋 คัดลอก</button>
+  <button class="btn-sm btn-primary" onclick="openShareLinkNewTab()">🌐 เปิดหน้าเว็บจริง</button>
+</div>
+
+<div class="workspace">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span>📂 โครงสร้างโปรเจกต์</span>
+      <button class="btn-sm btn-primary" onclick="createNewFile()" title="เพิ่มไฟล์ใหม่">+ ไฟล์</button>
+    </div>
+    <ul class="file-list" id="fileList"></ul>
+  </aside>
+
+  <!-- Editor -->
+  <section class="editor-section">
+    <div class="editor-toolbar">
+      <span style="font-size:0.84rem; font-weight:700; color:#93c5fd;" id="activeFileLabel">index.html</span>
+      <div class="editor-tools-group">
+        <button class="btn-sm" onclick="toggleFindBar()">🔍 ค้นหา/แทนที่</button>
+        <button class="btn-sm" onclick="formatCurrentCode()">✨ จัดระเบียบโค้ด</button>
+        <button class="btn-sm" onclick="exportProjectZip()">📦 โหลดเป็น .ZIP</button>
+      </div>
+    </div>
+    <div class="find-bar" id="findBar">
+      <input type="text" id="findInput" placeholder="ค้นหาคำ...">
+      <input type="text" id="replaceInput" placeholder="แทนที่ด้วย...">
+      <button class="btn-sm btn-primary" onclick="replaceAllText()">แทนที่ทั้งหมด</button>
+      <button class="btn-sm" onclick="toggleFindBar()">✕</button>
+    </div>
+    <div class="code-container">
+      <div class="line-numbers" id="lineNumbers">1</div>
+      <textarea id="codeEditor" spellcheck="false" placeholder="พิมพ์หรือวางโค้ดที่นี่..."></textarea>
+    </div>
+  </section>
+
+  <!-- Preview -->
+  <section class="preview-section">
+    <div class="preview-toolbar">
+      <span style="font-size:0.84rem; font-weight:700; color:#a7f3d0;">🌐 แสดงผลหน้าเว็บเรียลไทม์</span>
+      <div class="editor-tools-group">
+        <button class="btn-sm" onclick="setViewport('desktop')">🖥️ คอม</button>
+        <button class="btn-sm" onclick="setViewport('tablet')">📱 แท็บเล็ต</button>
+        <button class="btn-sm" onclick="setViewport('mobile')">📲 มือถือ</button>
+      </div>
+    </div>
+    <div class="preview-canvas">
+      <iframe id="previewFrame" sandbox="allow-scripts allow-modals allow-forms allow-same-origin"></iframe>
+    </div>
+  </section>
+</div>
+
+<!-- Vault Modal -->
+<div class="modal-backdrop" id="vaultModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>🗄️ คลังเก็บไฟล์ในเว็บ (Internal Web Vault)</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-sm btn-danger" onclick="clearAllVault()">💥 ล้างคลังทั้งหมด</button>
+        <button class="btn-sm" onclick="closeModal('vaultModal')">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="vaultListContainer"></div>
+  </div>
+</div>
+
+<!-- Account Modal -->
+<div class="modal-backdrop" id="accountModal">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-header">
+      <span>👤 บัญชีผู้ใช้และอีเมล</span>
+      <button class="btn-sm" onclick="closeModal('accountModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>ชื่อผู้ใช้งาน / ชื่อสตูดิโอ</label>
+        <input type="text" id="userNameInput" placeholder="เช่น My Web Studio">
+      </div>
+      <div class="form-group">
+        <label>อีเมลสำหรับผูกกับโปรเจกต์</label>
+        <input type="email" id="userEmailInput" placeholder="name@example.com">
+      </div>
+      <button class="btn-primary" onclick="saveAccount()">💾 บันทึกข้อมูลบัญชี</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <span>⚙️ ตั้งค่าโดเมนหลักของลิงก์</span>
+      <button class="btn-sm" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>URL หลักของเว็บคุณ (เมื่ออัปโหลดขึ้นโฮสติ้งจริง)</label>
+        <input type="text" id="customDomainInput" placeholder="ปล่อยว่างเพื่อใช้ URL ปัจจุบันอัตโนมัติ">
+      </div>
+      <p style="font-size:0.8rem; color:var(--text-muted);">
+        ระบบจัดเก็บข้อมูลโปรเจกต์ลงฐานข้อมูลภายในเว็บโดยตรง (ไม่เชื่อมต่อ GitHub) เมื่อกดลบไฟล์ออกจากคลัง ลิงก์ของโปรเจกต์นั้นจะถูกยกเลิกทันที
+      </p>
+      <button class="btn-primary" onclick="saveSettings()">💾 บันทึกการตั้งค่า</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   PURE CLIENT-SIDE LZ COMPRESSION & ZIP ENGINE (NO EXTERNAL CDN)
+   ========================================================= */
+const LZW = {
+  compress(uncompressed) {
+    if (!uncompressed) return "";
+    const dict = {};
+    const data = (uncompressed + "").split("");
+    const out = [];
+    let currChar;
+    let phrase = data[0];
+    let code = 256;
+    for (let i = 1; i < data.length; i++) {
+      currChar = data[i];
+      if (dict[phrase + currChar] != null) {
+        phrase += currChar;
+      } else {
+        out.push(phrase.length > 1 ? dict[phrase] : phrase.charCodeAt(0));
+        dict[phrase + currChar] = code;
+        code++;
+        phrase = currChar;
+      }
+    }
+    out.push(phrase.length > 1 ? dict[phrase] : phrase.charCodeAt(0));
+    const uint16 = new Uint16Array(out);
+    const bytes = new Uint8Array(uint16.buffer);
+    let binary = "";
+    for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  },
+  decompress(compressed) {
+    if (!compressed) return "";
+    let b64 = compressed.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const data = new Uint16Array(bytes.buffer);
+    const dict = {};
+    let currChar = String.fromCharCode(data[0]);
+    let oldPhrase = currChar;
+    const out = [currChar];
+    let code = 256;
+    let phrase;
+    for (let i = 1; i < data.length; i++) {
+      const currCode = data[i];
+      if (currCode < 256) {
+        phrase = String.fromCharCode(data[i]);
+      } else {
+        phrase = dict[currCode] ? dict[currCode] : (oldPhrase + currChar);
+      }
+      out.push(phrase);
+      currChar = phrase.charAt(0);
+      dict[code] = oldPhrase + currChar;
+      code++;
+      oldPhrase = phrase;
+    }
+    return out.join("");
+  }
+};
+
+/* Native Browser Zip Reader & Writer (Zero Dependencies) */
+const NativeZip = {
+  async read(arrayBuffer) {
+    const view = new DataView(arrayBuffer);
+    const bytes = new Uint8Array(arrayBuffer);
+    const files = {};
+    let offset = 0;
+    while (offset < bytes.length - 4) {
+      const sig = view.getUint32(offset, true);
+      if (sig !== 0x04034b50) break;
+      const compression = view.getUint16(offset + 8, true);
+      const compSize = view.getUint32(offset + 18, true);
+      const nameLen = view.getUint16(offset + 26, true);
+      const extraLen = view.getUint16(offset + 28, true);
+      const nameBytes = bytes.slice(offset + 30, offset + 30 + nameLen);
+      const rawName = new TextDecoder().decode(nameBytes);
+      const dataStart = offset + 30 + nameLen + extraLen;
+      const compData = bytes.slice(dataStart, dataStart + compSize);
+      offset = dataStart + compSize;
+
+      if (!rawName.endsWith("/") && !rawName.startsWith("__MACOSX")) {
+        const cleanName = rawName.split("/").pop();
+        if (cleanName) {
+          let fileBytes;
+          if (compression === 0) {
+            fileBytes = compData;
+          } else if (compression === 8 && typeof DecompressionStream !== "undefined") {
+            const ds = new DecompressionStream("deflate-raw");
+            const writer = ds.writable.getWriter();
+            writer.write(compData);
+            writer.close();
+            const resp = new Response(ds.readable);
+            fileBytes = new Uint8Array(await resp.arrayBuffer());
+          } else {
+            continue;
+          }
+          const isImage = /\.(png|jpg|jpeg|gif|webp|svg|ico)$/i.test(cleanName);
+          if (isImage) {
+            let bin = "";
+            for (let i = 0; i < fileBytes.length; i++) bin += String.fromCharCode(fileBytes[i]);
+            const ext = cleanName.split(".").pop().toLowerCase();
+            const mime = ext === "svg" ? "image/svg+xml" : `image/${ext === "jpg" ? "jpeg" : ext}`;
+            files[cleanName] = `data:${mime};base64,${btoa(bin)}`;
+          } else {
+            files[cleanName] = new TextDecoder().decode(fileBytes);
+          }
+        }
+      }
+    }
+    return files;
+  },
+  write(filesObj) {
+    const encoder = new TextEncoder();
+    const parts = [];
+    const centralDir = [];
+    let offset = 0;
+
+    for (const [name, content] of Object.entries(filesObj)) {
+      const nameBytes = encoder.encode(name);
+      let dataBytes;
+      if (typeof content === "string" && content.startsWith("data:")) {
+        const b64 = content.split(",")[1];
+        const bin = atob(b64);
+        dataBytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) dataBytes[i] = bin.charCodeAt(i);
+      } else {
+        dataBytes = encoder.encode(content);
+      }
+      const crc = this.crc32(dataBytes);
+
+      const header = new Uint8Array(30 + nameBytes.length);
+      const hv = new DataView(header.buffer);
+      hv.setUint32(0, 0x04034b50, true);
+      hv.setUint16(4, 20, true);
+      hv.setUint16(8, 0, true);
+      hv.setUint32(14, crc, true);
+      hv.setUint32(18, dataBytes.length, true);
+      hv.setUint32(22, dataBytes.length, true);
+      hv.setUint16(26, nameBytes.length, true);
+      header.set(nameBytes, 30);
+
+      parts.push(header, dataBytes);
+
+      const cd = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, dataBytes.length, true);
+      cv.setUint32(24, dataBytes.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint32(42, offset, true);
+      cd.set(nameBytes, 46);
+      centralDir.push(cd);
+
+      offset += header.length + dataBytes.length;
+    }
+
+    const cdSize = centralDir.reduce((acc, b) => acc + b.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, centralDir.length, true);
+    ev.setUint16(10, centralDir.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+
+    return new Blob([...parts, ...centralDir, eocd], { type: "application/zip" });
+  },
+  crc32(bytes) {
+    let crc = 0 ^ (-1);
+    for (let i = 0; i < bytes.length; i++) {
+      crc = (crc >>> 8) ^ this.table[(crc ^ bytes[i]) & 0xFF];
+    }
+    return (crc ^ (-1)) >>> 0;
+  },
+  table: (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c;
+    }
+    return t;
+  })()
+};
+
+/* =========================================================
+   INTERNAL INDEXEDDB VAULT (NO EXTERNAL SERVER / NO GITHUB)
+   ========================================================= */
+const DB_NAME = "ZipWebStudioVaultDB";
+const STORE_PROJECTS = "projects";
+const STORE_REVOKED = "revoked_ids";
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_PROJECTS)) db.createObjectStore(STORE_PROJECTS, { keyPath: "id" });
+      if (!db.objectStoreNames.contains(STORE_REVOKED)) db.createObjectStore(STORE_REVOKED, { keyPath: "id" });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbPut(storeName, item) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, "readwrite");
+    tx.objectStore(storeName).put(item);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function dbGet(storeName, id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, "readonly");
+    const req = tx.objectStore(storeName).get(id);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbGetAll(storeName) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, "readonly");
+    const req = tx.objectStore(storeName).getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbDelete(storeName, id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, "readwrite");
+    tx.objectStore(storeName).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function dbClear(storeName) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, "readwrite");
+    tx.objectStore(storeName).clear();
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+/* =========================================================
+   APP STATE & EDITOR LOGIC
+   ========================================================= */
+let currentProjectId = null;
+let projectFiles = {
+  "index.html": `<!DOCTYPE html>\n<html lang="th">\n<head>\n  <meta charset="UTF-8">\n  <title>My Web App</title>\n</head>\n<body>\n  <div class="card">\n    <h1>🚀 ยินดีต้อนรับสู่เว็บไซต์ของคุณ</h1>\n    <p>อัปโหลดไฟล์ .ZIP หรือแก้ไขโค้ดแล้วกด "บันทึก & สร้างลิงก์เว็บ" ได้ทันที</p>\n    <button onclick="sayHello()">ทดสอบคลิก</button>\n  </div>\n</body>\n</html>`,
+  "style.css": `body {\n  font-family: sans-serif;\n  background: linear-gradient(135deg, #0f172a, #1e293b);\n  color: #f8fafc;\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  min-height: 100vh;\n  margin: 0;\n}\n.card {\n  background: rgba(255,255,255,0.06);\n  padding: 2rem;\n  border-radius: 16px;\n  text-align: center;\n  border: 1px solid rgba(255,255,255,0.12);\n}\nbutton {\n  background: #3b82f6;\n  color: white;\n  border: none;\n  padding: 10px 20px;\n  border-radius: 8px;\n  cursor: pointer;\n  font-size: 1rem;\n  margin-top: 12px;\n}`,
+  "script.js": `function sayHello() {\n  alert("ระบบทำงานสมบูรณ์ 100%!");\n}`
+};
+let activeFile = "index.html";
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+/* Init on Page Load */
+window.addEventListener("DOMContentLoaded", async () => {
+  loadUserUI();
+  await updateVaultBadge();
+
+  const params = new URLSearchParams(window.location.search);
+  const appId = params.get("app");
+  const hash = window.location.hash;
+
+  // Check if opened via published link (?app=... or #v=...)
+  if (appId || (hash && hash.startsWith("#v="))) {
+    document.body.classList.add("published-mode");
+
+    if (appId) {
+      const revoked = await dbGet(STORE_REVOKED, appId);
+      if (revoked) {
+        renderBlockedPage("ลิงก์นี้ถูกเจ้าของลบไฟล์ออกจากคลังแล้ว (Link Expired / Deleted)");
+        return;
+      }
+      const saved = await dbGet(STORE_PROJECTS, appId);
+      if (saved && saved.files) {
+        projectFiles = saved.files;
+        runPreview();
+        return;
+      }
+    }
+
+    if (hash && hash.startsWith("#v=")) {
+      try {
+        const encoded = hash.slice(3);
+        const jsonStr = LZW.decompress(encoded);
+        const parsed = JSON.parse(jsonStr);
+        if (parsed && parsed.files) {
+          if (parsed.id) {
+            const revoked = await dbGet(STORE_REVOKED, parsed.id);
+            if (revoked) {
+              renderBlockedPage("ลิงก์นี้ถูกยกเลิกการใช้งานแล้ว");
+              return;
+            }
+          }
+          projectFiles = parsed.files;
+          runPreview();
+          return;
+        }
+      } catch (e) {
+        renderBlockedPage("ข้อมูลลิงก์ไม่ถูกต้องหรือเสียหาย");
+        return;
+      }
+    }
+
+    renderBlockedPage("ไม่พบข้อมูลเว็บไซต์นี้ในคลัง (อาจถูกลบออกแล้ว)");
+    return;
+  }
+
+  renderFileList();
+  selectFile("index.html");
+  runPreview();
+});
+
+function renderBlockedPage(reason) {
+  const iframe = document.getElementById("previewFrame");
+  iframe.srcdoc = `
+    <div style="font-family:sans-serif;background:#090b10;color:#f1f5f9;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;">
+      <div style="font-size:3rem;margin-bottom:10px;">🚫</div>
+      <h2 style="color:#ef4444;margin-bottom:8px;">ไม่สามารถเปิดหน้าเว็บนี้ได้</h2>
+      <p style="color:#94a3b8;max-width:420px;">${reason}</p>
+    </div>
+  `;
+}
+
+/* File List & Editor */
+function renderFileList() {
+  const list = document.getElementById("fileList");
+  list.innerHTML = "";
+  const names = Object.keys(projectFiles);
+  names.forEach(name => {
+    const li = document.createElement("li");
+    li.className = "file-item" + (name === activeFile ? " active" : "");
+    li.innerHTML = `
+      <span class="file-name" onclick="selectFile('${name.replace(/'/g, "\\'")}')">📄 ${name}</span>
+      <div class="file-actions">
+        <button class="icon-btn" onclick="renameFile('${name.replace(/'/g, "\\'")}')" title="เปลี่ยนชื่อ">✏️</button>
+        <button class="icon-btn" onclick="deleteSingleFile('${name.replace(/'/g, "\\'")}')" title="ลบไฟล์">🗑️</button>
+      </div>
+    `;
+    list.appendChild(li);
+  });
+}
+
+function selectFile(name) {
+  if (!projectFiles[name] && projectFiles[name] !== "") return;
+  activeFile = name;
+  document.getElementById("activeFileLabel").textContent = name;
+  const editor = document.getElementById("codeEditor");
+  const val = projectFiles[name];
+  if (val.startsWith("data:image/")) {
+    editor.value = `[ไฟล์รูปภาพ Base64: ${name}]\nความยาวข้อมูล: ${val.length} ตัวอักษร`;
+    editor.readOnly = true;
+  } else {
+    editor.value = val;
+    editor.readOnly = false;
+  }
+  updateLineNumbers();
+  renderFileList();
+}
+
+const codeEditor = document.getElementById("codeEditor");
+codeEditor.addEventListener("input", () => {
+  if (!codeEditor.readOnly && activeFile) {
+    projectFiles[activeFile] = codeEditor.value;
+    updateLineNumbers();
+  }
+});
+codeEditor.addEventListener("scroll", () => {
+  document.getElementById("lineNumbers").scrollTop = codeEditor.scrollTop;
+});
+
+function updateLineNumbers() {
+  const lines = codeEditor.value.split("\n").length;
+  document.getElementById("lineNumbers").innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join("<br>");
+}
+
+function createNewFile() {
+  const name = prompt("ตั้งชื่อไฟล์ใหม่ (เช่น about.html, app.js, custom.css):");
+  if (!name) return;
+  const clean = name.trim();
+  if (projectFiles[clean] !== undefined) {
+    alert("มีชื่อไฟล์นี้อยู่แล้ว");
+    return;
+  }
+  projectFiles[clean] = "";
+  renderFileList();
+  selectFile(clean);
+  showToast(`สร้างไฟล์ ${clean} แล้ว`);
+}
+
+function renameFile(oldName) {
+  const newName = prompt("เปลี่ยนชื่อไฟล์เป็น:", oldName);
+  if (!newName || newName.trim() === oldName) return;
+  const clean = newName.trim();
+  projectFiles[clean] = projectFiles[oldName];
+  delete projectFiles[oldName];
+  if (activeFile === oldName) activeFile = clean;
+  renderFileList();
+  selectFile(activeFile);
+}
+
+function deleteSingleFile(name) {
+  if (Object.keys(projectFiles).length <= 1) {
+    alert("ต้องมีไฟล์อย่างน้อย 1 ไฟล์ในโปรเจกต์");
+    return;
+  }
+  if (!confirm(`ต้องการลบไฟล์ "${name}" ออกจากโปรเจกต์ใช่ไหม?`)) return;
+  delete projectFiles[name];
+  if (activeFile === name) activeFile = Object.keys(projectFiles)[0];
+  renderFileList();
+  selectFile(activeFile);
+  runPreview();
+}
+
+function toggleFindBar() {
+  document.getElementById("findBar").classList.toggle("show");
+}
+
+function replaceAllText() {
+  if (codeEditor.readOnly) return;
+  const findVal = document.getElementById("findInput").value;
+  const repVal = document.getElementById("replaceInput").value;
+  if (!findVal) return;
+  codeEditor.value = codeEditor.value.split(findVal).join(repVal);
+  projectFiles[activeFile] = codeEditor.value;
+  updateLineNumbers();
+  runPreview();
+  showToast("แทนที่ข้อความเรียบร้อย");
+}
+
+function formatCurrentCode() {
+  if (codeEditor.readOnly) return;
+  const lines = codeEditor.value.split("\n");
+  let indent = 0;
+  const formatted = lines.map(line => {
+    const trimmed = line.trim();
+    if (trimmed.startsWith("</") || trimmed.startsWith("}")) indent = Math.max(0, indent - 1);
+    const res = "  ".repeat(indent) + trimmed;
+    if ((trimmed.startsWith("<") && !trimmed.startsWith("</") && !trimmed.endsWith("/>") && !trimmed.includes("</")) || trimmed.endsWith("{")) {
+      indent++;
+    }
+    return res;
+  }).join("\n");
+  codeEditor.value = formatted;
+  projectFiles[activeFile] = formatted;
+  updateLineNumbers();
+  showToast("จัดระเบียบย่อหน้าโค้ดแล้ว");
+}
+
+/* Upload ZIP / HTML */
+document.getElementById("fileUpload").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    if (file.name.toLowerCase().endsWith(".zip")) {
+      const buf = await file.arrayBuffer();
+      const extracted = await NativeZip.read(buf);
+      if (Object.keys(extracted).length === 0) {
+        alert("ไม่พบไฟล์โค้ดใน ZIP นี้");
+        return;
+      }
+      projectFiles = extracted;
+      currentProjectId = null;
+      const firstHtml = Object.keys(projectFiles).find(f => f.toLowerCase().endsWith(".html")) || Object.keys(projectFiles)[0];
+      renderFileList();
+      selectFile(firstHtml);
+      runPreview();
+      showToast(`แตกไฟล์ ${file.name} สำเร็จ (${Object.keys(projectFiles).length} ไฟล์)`);
+    } else {
+      const text = await file.text();
+      projectFiles[file.name] = text;
+      renderFileList();
+      selectFile(file.name);
+      runPreview();
+      showToast(`นำเข้าไฟล์ ${file.name} สำเร็จ`);
+    }
+  } catch (err) {
+    alert("เกิดข้อผิดพลาดในการอ่านไฟล์: " + err.message);
+  }
+  e.target.value = "";
+});
+
+/* Build & Run Preview */
+function buildFullHtml() {
+  const names = Object.keys(projectFiles);
+  const htmlFile = names.find(n => n.toLowerCase() === "index.html") || names.find(n => n.toLowerCase().endsWith(".html"));
+  let html = htmlFile ? projectFiles[htmlFile] : "<p>ไม่พบไฟล์ HTML</p>";
+
+  // Inject CSS
+  let styles = "";
+  names.filter(n => n.toLowerCase().endsWith(".css")).forEach(n => {
+    styles += `<style>\n${projectFiles[n]}\n</style>\n`;
+  });
+
+  // Inject JS
+  let scripts = "";
+  names.filter(n => n.toLowerCase().endsWith(".js")).forEach(n => {
+    scripts += `<script>\n${projectFiles[n]}\n<\/script>\n`;
+  });
+
+  // Replace image filenames with Base64 data URLs if available
+  names.filter(n => projectFiles[n].startsWith("data:image/")).forEach(imgName => {
+    const escaped = imgName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    html = html.replace(new RegExp(escaped, "g"), projectFiles[imgName]);
+  });
+
+  if (html.includes("</head>")) {
+    html = html.replace("</head>", `${styles}</head>`);
+  } else {
+    html = styles + html;
+  }
+
+  if (html.includes("</body>")) {
+    html = html.replace("</body>", `${scripts}</body>`);
+  } else {
+    html = html + scripts;
+  }
+  return html;
+}
+
+function runPreview() {
+  const iframe = document.getElementById("previewFrame");
+  iframe.srcdoc = buildFullHtml();
+}
+
+function setViewport(mode) {
+  const iframe = document.getElementById("previewFrame");
+  iframe.className = "";
+  if (mode === "tablet") iframe.classList.add("tablet");
+  if (mode === "mobile") iframe.classList.add("mobile");
+}
+
+function exportProjectZip() {
+  const blob = NativeZip.write(projectFiles);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `web-project-${Date.now()}.zip`;
+  a.click();
+  showToast("ดาวน์โหลดไฟล์ .ZIP เรียบร้อย");
+}
+
+/* =========================================================
+   INTERNAL VAULT SAVE & LINK GENERATOR (NO GITHUB)
+   ========================================================= */
+async function saveAndGenerateLink() {
+  runPreview();
+  const id = currentProjectId || ("web-" + Date.now().toString(36));
+  currentProjectId = id;
+
+  const user = JSON.parse(localStorage.getItem("zws_user") || "{}");
+  const titleFile = Object.keys(projectFiles).find(n => n.endsWith(".html")) || Object.keys(projectFiles)[0];
+
+  const record = {
+    id,
+    name: titleFile || "Untitled Web",
+    owner: user.email || "Local Studio",
+    updatedAt: new Date().toLocaleString("th-TH"),
+    files: projectFiles
+  };
+
+  // Save directly into internal IndexedDB vault
+  await dbPut(STORE_PROJECTS, record);
+  await dbDelete(STORE_REVOKED, id);
+  await updateVaultBadge();
+
+  // Generate direct link using own web URL
+  const customDomain = localStorage.getItem("zws_domain");
+  const baseUrl = customDomain && customDomain.trim()
+    ? customDomain.trim().replace(/\/$/, "")
+    : `${window.location.origin}${window.location.pathname}`;
+
+  const payload = JSON.stringify({ id, files: projectFiles });
+  const compressed = LZW.compress(payload);
+  const finalUrl = `${baseUrl}?app=${id}#v=${compressed}`;
+
+  document.getElementById("shareUrlBox").value = finalUrl;
+  document.getElementById("linkStatusText").textContent = `✅ บันทึกเข้าคลังแล้ว (${id}):`;
+  showToast("บันทึกโปรเจกต์ลงคลังในเว็บและสร้างลิงก์สำเร็จ!");
+}
+
+function copyShareLink() {
+  const box = document.getElementById("shareUrlBox");
+  if (!box.value) {
+    alert("กรุณากด 'บันทึก & สร้างลิงก์เว็บ' ก่อนคัดลอกครับ");
+    return;
+  }
+  box.select();
+  navigator.clipboard.writeText(box.value);
+  showToast("คัดลอกลิงก์เว็บไซต์เรียบร้อย!");
+}
+
+function openShareLinkNewTab() {
+  const box = document.getElementById("shareUrlBox");
+  if (!box.value) {
+    alert("กรุณากด 'บันทึก & สร้างลิงก์เว็บ' ก่อนครับ");
+    return;
+  }
+  window.open(box.value, "_blank");
+}
+
+/* =========================================================
+   VAULT MANAGER & DELETE CONTROLS
+   ========================================================= */
+async function updateVaultBadge() {
+  const all = await dbGetAll(STORE_PROJECTS);
+  document.getElementById("vaultCountBadge").textContent = all.length;
+}
+
+async function openVaultModal() {
+  const container = document.getElementById("vaultListContainer");
+  const all = await dbGetAll(STORE_PROJECTS);
+  container.innerHTML = "";
+
+  if (all.length === 0) {
+    container.innerHTML = `<p style="text-align:center;color:var(--text-muted);padding:20px;">ยังไม่มีไฟล์ที่บันทึกไว้ในคลังเว็บ</p>`;
+  } else {
+    all.reverse().forEach(item => {
+      const card = document.createElement("div");
+      card.className = "vault-card";
+      card.innerHTML = `
+        <div class="vault-info">
+          <h4>🌐 ${item.name} <span style="font-size:0.75rem;color:#38bdf8;">(${item.id})</span></h4>
+          <p>บันทึกเมื่อ: ${item.updatedAt} • จำนวน ${Object.keys(item.files).length} ไฟล์ • ผู้สร้าง: ${item.owner}</p>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-sm btn-primary" onclick="loadFromVault('${item.id}')">📂 เปิดแก้ไข</button>
+          <button class="btn-sm btn-danger" onclick="deleteFromVault('${item.id}')">🗑️ ลบ & ปิดลิงก์</button>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+  document.getElementById("vaultModal").classList.add("open");
+}
+
+async function loadFromVault(id) {
+  const item = await dbGet(STORE_PROJECTS, id);
+  if (!item) return;
+  currentProjectId = item.id;
+  projectFiles = item.files;
+  const first = Object.keys(projectFiles)[0];
+  renderFileList();
+  selectFile(first);
+  runPreview();
+  closeModal("vaultModal");
+  showToast(`โหลดโปรเจกต์ ${item.id} มาแก้ไขแล้ว`);
+}
+
+async function deleteFromVault(id) {
+  if (!confirm(`ยืนยันการลบโปรเจกต์ "${id}" ออกจากคลัง?\n(เมื่อลบแล้ว ลิงก์ของโปรเจกต์นี้จะใช้งานไม่ได้ทันที)`)) return;
+  await dbDelete(STORE_PROJECTS, id);
+  await dbPut(STORE_REVOKED, { id, deletedAt: Date.now() });
+  if (currentProjectId === id) {
+    currentProjectId = null;
+    document.getElementById("shareUrlBox").value = "";
+  }
+  await updateVaultBadge();
+  await openVaultModal();
+  showToast("ลบไฟล์ออกจากคลังและยกเลิกลิงก์เรียบร้อย!");
+}
+
+async function clearAllVault() {
+  if (!confirm("ต้องการล้างไฟล์ที่บันทึกไว้ในคลังทั้งหมดใช่ไหม? ลิงก์ทั้งหมดจะถูกปิดใช้งานทันที")) return;
+  const all = await dbGetAll(STORE_PROJECTS);
+  for (const item of all) {
+    await dbPut(STORE_REVOKED, { id: item.id, deletedAt: Date.now() });
+  }
+  await dbClear(STORE_PROJECTS);
+  currentProjectId = null;
+  document.getElementById("shareUrlBox").value = "";
+  await updateVaultBadge();
+  await openVaultModal();
+  showToast("ล้างข้อมูลในคลังทั้งหมดเรียบร้อย");
+}
+
+/* =========================================================
+   EMAIL ACCOUNT & SETTINGS
+   ========================================================= */
+function openAccountModal() {
+  const user = JSON.parse(localStorage.getItem("zws_user") || "{}");
+  document.getElementById("userNameInput").value = user.name || "";
+  document.getElementById("userEmailInput").value = user.email || "";
+  document.getElementById("accountModal").classList.add("open");
+}
+
+function saveAccount() {
+  const name = document.getElementById("userNameInput").value.trim();
+  const email = document.getElementById("userEmailInput").value.trim();
+  localStorage.setItem("zws_user", JSON.stringify({ name, email }));
+  loadUserUI();
+  closeModal("accountModal");
+  showToast("บันทึกข้อมูลบัญชีอีเมลแล้ว");
+}
+
+function loadUserUI() {
+  const user = JSON.parse(localStorage.getItem("zws_user") || "{}");
+  const btn = document.getElementById("accountBtn");
+  if (user.email) {
+    btn.textContent = `👤 ${user.email}`;
+  } else {
+    btn.textContent = "👤 บัญชีอีเมล";
+  }
+}
+
+function openSettingsModal() {
+  document.getElementById("customDomainInput").value = localStorage.getItem("zws_domain") || "";
+  document.getElementById("settingsModal").classList.add("open");
+}
+
+function saveSettings() {
+  const domain = document.getElementById("customDomainInput").value.trim();
+  localStorage.setItem("zws_domain", domain);
+  closeModal("settingsModal");
+  showToast("บันทึกการตั้งค่าโดเมนเรียบร้อย");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+</script>
+</body>
+</html>
