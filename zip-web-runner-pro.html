@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZIP Web Runner PRO — Modern Studio</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+    <style>
+        :root {
+            --bg-main: #0b0e14;
+            --bg-panel: #111622;
+            --bg-card: #171e2e;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --accent: #38bdf8;
+            --accent-hover: #7dd3fc;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg-main); color: var(--text-main); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+        /* Top Navbar */
+        header {
+            background: rgba(17, 22, 34, 0.9);
+            backdrop-filter: blur(12px);
+            padding: 10px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .brand-wrap { display: flex; align-items: center; gap: 10px; }
+        .logo-box {
+            width: 34px; height: 34px; border-radius: 10px;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; color: #0b0e14; font-size: 1.1rem;
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+        }
+        .brand-title { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.3px; }
+        .brand-sub { font-size: 0.72rem; color: var(--success); display: flex; align-items: center; gap: 4px; }
+
+        .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        button, .btn-label {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.83rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        button:hover, .btn-label:hover { background: #1e293b; border-color: rgba(255,255,255,0.2); transform: translateY(-1px); }
+        .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; }
+        .btn-primary:hover { background: linear-gradient(135deg, #0ea5e9, #3b82f6); }
+        .btn-success { background: linear-gradient(135deg, #059669, #10b981); border: none; color: #fff; }
+        .btn-success:hover { background: linear-gradient(135deg, #10b981, #34d399); }
+        .btn-account { border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.1); color: var(--accent); }
+        input[type="file"] { display: none; }
+
+        /* Link Bar */
+        .link-bar {
+            background: #0f1420;
+            padding: 8px 18px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .link-badge {
+            font-size: 0.75rem; font-weight: 700; padding: 4px 8px; border-radius: 6px;
+            background: rgba(52, 211, 153, 0.15); color: var(--success); white-space: nowrap;
+        }
+        .link-bar input {
+            flex: 1; background: var(--bg-card); border: 1px solid var(--border-color);
+            color: var(--accent); padding: 6px 12px; border-radius: 7px; font-size: 0.82rem; outline: none;
+        }
+
+        /* Main Workspace */
+        .workspace { display: flex; flex: 1; overflow: hidden; }
+
+        /* Sidebar */
+        .sidebar { width: 240px; background: var(--bg-panel); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        .sidebar-header {
+            padding: 10px 14px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+            color: var(--text-muted); border-bottom: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .quick-add { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--border-color); background: rgba(0,0,0,0.2); }
+        .quick-add button { flex: 1; padding: 4px 6px; font-size: 0.72rem; justify-content: center; }
+
+        .file-list { list-style: none; overflow-y: auto; flex: 1; padding: 6px; }
+        .file-list li {
+            padding: 8px 10px; border-radius: 7px; cursor: pointer; font-size: 0.85rem;
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;
+            color: var(--text-muted); transition: 0.15s;
+        }
+        .file-list li:hover { background: var(--bg-card); color: var(--text-main); }
+        .file-list li.active { background: rgba(56, 189, 248, 0.15); color: var(--accent); font-weight: 600; border: 1px solid rgba(56, 189, 248, 0.3); }
+        .ext-tag { font-size: 0.68rem; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.06); color: var(--warning); }
+
+        /* Editor & Preview Split */
+        .editor-pane { flex: 1; display: flex; flex-direction: column; border-right: 1px solid var(--border-color); min-width: 280px; }
+        .pane-top {
+            background: var(--bg-panel); padding: 8px 14px; font-size: 0.8rem; color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;
+        }
+        textarea {
+            flex: 1; background: #0d1117; color: #e2e8f0; border: none; padding: 16px;
+            font-family: 'Consolas', 'Courier New', monospace; font-size: 0.9rem; resize: none; outline: none; line-height: 1.55;
+        }
+
+        .preview-pane { flex: 1.1; display: flex; flex-direction: column; background: #ffffff; min-width: 300px; }
+        .preview-top {
+            background: #f1f5f9; padding: 8px 14px; font-size: 0.8rem; color: #334155; font-weight: 600;
+            border-bottom: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center;
+        }
+        iframe { flex: 1; border: none; width: 100%; height: 100%; background: #ffffff; }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(5px);
+            display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-card {
+            background: var(--bg-panel); border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px; width: 100%; max-width: 460px; padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6); animation: popIn 0.2s ease;
+        }
+        @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); }
+        .modal-header h3 { font-size: 1rem; color: var(--text-main); }
+        .close-btn { background: transparent; border: none; color: var(--text-muted); font-size: 1.1rem; cursor: pointer; padding: 2px 6px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; }
+        .form-group input {
+            width: 100%; padding: 9px 12px; border-radius: 8px; background: var(--bg-card);
+            border: 1px solid var(--border-color); color: var(--text-main); font-size: 0.88rem; outline: none;
+        }
+        .form-group input:focus { border-color: var(--accent); }
+        .saved-item {
+            background: var(--bg-card); padding: 10px 12px; border-radius: 8px; margin-bottom: 8px;
+            display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color);
+        }
+        .saved-info { font-size: 0.84rem; }
+        .saved-date { font-size: 0.72rem; color: var(--text-muted); }
+
+        /* Fullscreen Viewer Mode for Shared Link */
+        body.viewer-mode header, body.viewer-mode .link-bar, body.viewer-mode .sidebar, body.viewer-mode .editor-pane, body.viewer-mode .preview-top {
+            display: none !important;
+        }
+        .floating-edit-btn {
+            display: none; position: fixed; bottom: 16px; right: 16px; z-index: 999;
+            background: rgba(15, 23, 42, 0.88); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 8px 14px; border-radius: 99px; font-size: 0.8rem; backdrop-filter: blur(8px);
+        }
+        body.viewer-mode .floating-edit-btn { display: inline-flex; }
+
+        @media (max-width: 768px) {
+            .workspace { flex-direction: column; overflow-y: auto; }
+            .sidebar { width: 100%; max-height: 160px; border-right: none; border-bottom: 1px solid var(--border-color); }
+            .editor-pane, .preview-pane { min-height: 320px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-wrap">
+            <div class="logo-box">Z</div>
+            <div>
+                <div class="brand-title">ZIP Web Runner <span style="color: var(--accent);">PRO</span></div>
+                <div class="brand-sub" id="bridgeStatus">● เชื่อมต่อระบบ Sandbox v11 พร้อมใช้งาน</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-account" onclick="openModal('accountModal')" id="accountBtn">👤 สมัครอีเมล / บัญชี</button>
+            <button onclick="openModal('savedModal')">📂 ที่บันทึก (<span id="savedCount">0</span>)</button>
+            <label for="zipInput" class="btn-label btn-primary">📁 อัปโหลด ZIP / HTML</label>
+            <input type="file" id="zipInput" accept=".zip,.html,.htm">
+            <button onclick="runProject()">▶ รันไฟล์</button>
+            <button class="btn-success" onclick="createAndSyncLink()">🌐 สร้างลิงก์แชร์</button>
+            <button onclick="openModal('settingsModal')">⚙ ตั้งค่า</button>
+        </div>
+    </header>
+
+    <div class="link-bar">
+        <span class="link-badge">🔗 ลิงก์เปิดข้ามเครื่อง</span>
+        <input type="text" id="shareUrlInput" readonly placeholder="อัปโหลดไฟล์ หรือกด 'สร้างลิงก์แชร์' เพื่อส่งข้อมูลไปทำงานผ่านเว็บหลัก...">
+        <button onclick="copyShareLink()">📋 คัดลอก</button>
+        <button onclick="openInNewTab()">↗ เปิดแท็บใหม่</button>
+    </div>
+
+    <div class="workspace">
+        <!-- File Explorer -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <span>โครงสร้างไฟล์ (<span id="fileCount">0</span>)</span>
+                <button onclick="saveProjectToAccount()" style="padding: 3px 8px; font-size: 0.72rem; color: var(--success);">💾 บันทึก</button>
+            </div>
+            <div class="quick-add">
+                <button onclick="createNewFile('html')">+ HTML</button>
+                <button onclick="createNewFile('css')">+ CSS</button>
+                <button onclick="createNewFile('js')">+ JS</button>
+            </div>
+            <ul class="file-list" id="fileList"></ul>
+        </div>
+
+        <!-- Code Editor -->
+        <div class="editor-pane">
+            <div class="pane-top">
+                <span id="currentFileName" style="color: var(--accent); font-weight: 600;">ยังไม่ได้เลือกไฟล์</span>
+                <span style="font-size: 0.75rem;">แก้ไขโค้ดสดได้ทันที</span>
+            </div>
+            <textarea id="codeEditor" placeholder="อัปโหลดไฟล์ .ZIP หรือกดสร้างไฟล์ใหม่ทางซ้ายมือเพื่อเริ่มต้น..."></textarea>
+        </div>
+
+        <!-- Live Preview -->
+        <div class="preview-pane">
+            <div class="preview-top">
+                <span>🌐 Live Preview (รันหน้าเว็บจริง)</span>
+                <span id="runtimeModeTag" style="font-size: 0.74rem; color: #0284c7;">พร้อมแสดงผล</span>
+            </div>
+            <iframe id="previewFrame" sandbox="allow-scripts allow-modals allow-forms allow-same-origin"></iframe>
+        </div>
+    </div>
+
+    <button class="floating-edit-btn" onclick="exitViewerMode()">🛠 แก้ไขโค้ด / จัดการไฟล์</button>
+
+    <!-- Modal 1: ระบบสมัครอีเมล & สำรองข้อมูล (ดึงมาจากระบบ Sandbox เดิม) -->
+    <div class="modal-backdrop" id="accountModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>👤 บัญชีอีเมล & สำรองข้อมูลโปรเจกต์</h3>
+                <button class="close-btn" onclick="closeModal('accountModal')">✕</button>
+            </div>
+            <div id="loggedOutView">
+                <p style="font-size: 0.83rem; color: var(--text-muted); margin-bottom: 12px;">
+                    สมัครหรือเข้าสู่ระบบด้วยอีเมล เพื่อบันทึกโปรเจกต์และซิงค์ข้อมูลร่วมกับเว็บ Sandbox เดิมของคุณ
+                </p>
+                <div class="form-group">
+                    <label>อีเมลของคุณ (Email)</label>
+                    <input type="email" id="userEmailInput" placeholder="example@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label>ชื่อผู้ใช้งาน / ชื่อโปรเจกต์หลัก (ไม่บังคับ)</label>
+                    <input type="text" id="userNameInput" placeholder="เช่น Admin Studio">
+                </div>
+                <button class="btn-primary" style="width: 100%; justify-content: center; padding: 10px;" onclick="registerOrLoginEmail()">
+                    ✅ สมัครอีเมล / เข้าสู่ระบบทันที
+                </button>
+            </div>
+            <div id="loggedInView" style="display: none;">
+                <div style="background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.3); padding: 12px; border-radius: 10px; margin-bottom: 14px;">
+                    <div style="font-size: 0.78rem; color: var(--success);">เข้าสู่ระบบแล้ว</div>
+                    <div style="font-size: 1rem; font-weight: 700; margin-top: 2px;" id="displayUserEmail"></div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);" id="displayUserName"></div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-success" style="flex: 1; justify-content: center;" onclick="saveProjectToAccount()">💾 บันทึกงานปัจจุบันลงบัญชี</button>
+                    <button style="color: var(--danger);" onclick="logoutEmail()">ออกจากระบบ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: โปรเจกต์ที่บันทึกไว้ในบัญชี -->
+    <div class="modal-backdrop" id="savedModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>📂 โปรเจกต์ที่บันทึกไว้</h3>
+                <button class="close-btn" onclick="closeModal('savedModal')">✕</button>
+            </div>
+            <div id="savedProjectsList" style="max-height: 300px; overflow-y: auto;"></div>
+        </div>
+    </div>
+
+    <!-- Modal 3: ตั้งค่าเชื่อมต่อเว็บเก่า & GitHub Token -->
+    <div class="modal-backdrop" id="settingsModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>⚙ ตั้งค่าเชื่อมต่อเว็บเก่า & ลิงก์แชร์</h3>
+                <button class="close-btn" onclick="closeModal('settingsModal')">✕</button>
+            </div>
+            <div class="form-group">
+                <label>URL เว็บหลักตัวเก่าของคุณ (สำหรับส่งข้อมูลไปรันผ่านเว็บเดิม)</label>
+                <input type="url" id="hostDomainInput" placeholder="เช่น https://username.github.io/zip-sandbox/">
+                <span style="font-size: 0.73rem; color: var(--text-muted); display: block; margin-top: 4px;">
+                    * หากระบุ URL เว็บเก่า ระบบจะส่งโค้ดทั้งหมดไปเปิดรันบนเว็บตัวเก่าของคุณอัตโนมัติ
+                </span>
+            </div>
+            <div class="form-group">
+                <label>GitHub Personal Access Token (ไม่บังคับ - สำหรับสร้างลิงก์ถาวร)</label>
+                <input type="password" id="githubTokenInput" placeholder="ghp_xxxxxxxxxxxx">
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 14px;">
+                <button class="btn-primary" style="flex: 1; justify-content: center;" onclick="saveSettings()">💾 บันทึกการตั้งค่า</button>
+                <button onclick="clearSettings()" style="color: var(--danger);">ล้างค่า</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // คีย์จัดเก็บข้อมูลที่เชื่อมกับระบบ Sandbox เดิม (LocalStorage Sync)
+        const STORAGE_KEYS = {
+            USER: 'zip_sandbox_user_account',
+            PROJECTS: 'zip_sandbox_saved_projects',
+            SETTINGS: 'zip_sandbox_settings',
+            ACTIVE_SESSION: 'zip_sandbox_active_workspace'
+        };
+
+        let projectFiles = {};
+        let currentFile = null;
+
+        // 1. เริ่มต้นระบบ โหลดบัญชี การตั้งค่า และตรวจสอบข้อมูลจากลิงก์หรือเว็บเก่า
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadAccountUI();
+            loadSettingsUI();
+            updateSavedCount();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const hash = window.location.hash;
+
+            // กรณีเปิดจากลิงก์ GitHub Gist (?gist=...)
+            if (urlParams.has('gist')) {
+                await loadFromGist(urlParams.get('gist'));
+                enterViewerMode();
+                return;
+            }
+
+            // กรณีเปิดจากลิงก์บีบอัด (#data=... หรือ #v=... หรือ #project=...)
+            if (hash && (hash.startsWith('#data=') || hash.startsWith('#v='))) {
+                try {
+                    const raw = hash.replace(/^#(data|v)=/, '');
+                    const decompressed = LZString.decompressFromEncodedURIComponent(raw);
+                    if (decompressed) {
+                        projectFiles = JSON.parse(decompressed);
+                        document.getElementById('shareUrlInput').value = window.location.href;
+                        renderFileList();
+                        runProject();
+                        enterViewerMode();
+                        return;
+                    }
+                } catch (e) {
+                    console.error('อ่านข้อมูลจากลิงก์ไม่สำเร็จ', e);
+                }
+            }
+
+            // กรณีมีข้อมูลซิงค์ค้างไว้จากเว็บตัวเก่าใน LocalStorage เดียวกัน
+            const syncedSession = localStorage.getItem(STORAGE_KEYS.ACTIVE_SESSION);
+            if (syncedSession) {
+                try {
+                    projectFiles = JSON.parse(syncedSession);
+                    renderFileList();
+                    runProject();
+                } catch (e) {}
+            }
+        });
+
+        // 2. รับฟังการส่งข้อมูลข้ามหน้าต่าง (PostMessage Bridge) จากเว็บตัวเก่าของคุณ
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'ZIP_SANDBOX_LOAD_PROJECT' && event.data.files) {
+                projectFiles = event.data.files;
+                syncToLocalBridge();
+                renderFileList();
+                runProject();
+                document.getElementById('bridgeStatus').innerText = '● รับข้อมูลโปรเจกต์จากเว็บหลักแล้ว';
+            }
+        });
+
+        // ซิงค์ข้อมูลลง LocalStorage เพื่อทำงานร่วมกับเว็บตัวเก่าได้ตลอดเวลา
+        function syncToLocalBridge() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(projectFiles));
+            } catch (e) {}
+        }
+
+        // 3. ระบบสมัครอีเมล & จัดการบัญชี (ดึงมาจากระบบเดิม)
+        function registerOrLoginEmail() {
+            const email = document.getElementById('userEmailInput').value.trim();
+            const name = document.getElementById('userNameInput').value.trim() || email.split('@')[0];
+            if (!email || !email.includes('@')) {
+                alert('กรุณากรอกอีเมลให้ถูกต้องครับ');
+                return;
+            }
+            const userData = { email, name, joinedAt: new Date().toLocaleDateString('th-TH') };
+            localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
+            loadAccountUI();
+            alert('สมัครและเข้าสู่ระบบด้วยอีเมล ' + email + ' เรียบร้อยแล้ว!');
+        }
+
+        function logoutEmail() {
+            localStorage.removeItem(STORAGE_KEYS.USER);
+            loadAccountUI();
+        }
+
+        function loadAccountUI() {
+            const raw = localStorage.getItem(STORAGE_KEYS.USER);
+            if (raw) {
+                const user = JSON.parse(raw);
+                document.getElementById('loggedOutView').style.display = 'none';
+                document.getElementById('loggedInView').style.display = 'block';
+                document.getElementById('displayUserEmail').innerText = user.email;
+                document.getElementById('displayUserName').innerText = 'ชื่อบัญชี: ' + user.name;
+                document.getElementById('accountBtn').innerText = '👤 ' + user.email;
+            } else {
+                document.getElementById('loggedOutView').style.display = 'block';
+                document.getElementById('loggedInView').style.display = 'none';
+                document.getElementById('accountBtn').innerText = '👤 สมัครอีเมล / บัญชี';
+            }
+        }
+
+        // บันทึกโปรเจกต์ลงบัญชีอีเมล
+        function saveProjectToAccount() {
+            if (Object.keys(projectFiles).length === 0) {
+                alert('ยังไม่มีไฟล์โค้ดให้บันทึกครับ');
+                return;
+            }
+            const userRaw = localStorage.getItem(STORAGE_KEYS.USER);
+            if (!userRaw) {
+                openModal('accountModal');
+                alert('กรุณาสมัครอีเมลก่อนบันทึกโปรเจกต์ครับ');
+                return;
+            }
+            const user = JSON.parse(userRaw);
+            const title = prompt('ตั้งชื่อโปรเจกต์ที่ต้องการบันทึก:', 'โปรเจกต์เว็บ_' + new Date().toLocaleTimeString('th-TH'));
+            if (!title) return;
+
+            const allSaved = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROJECTS) || '[]');
+            allSaved.unshift({
+                id: 'proj-' + Date.now(),
+                ownerEmail: user.email,
+                title: title,
+                updatedAt: new Date().toLocaleString('th-TH'),
+                files: projectFiles
+            });
+            localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(allSaved));
+            updateSavedCount();
+            alert('บันทึกโปรเจกต์ "' + title + '" ลงในบัญชี ' + user.email + ' เรียบร้อยแล้ว!');
+        }
+
+        function updateSavedCount() {
+            const allSaved = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROJECTS) || '[]');
+            document.getElementById('savedCount').innerText = allSaved.length;
+            const listEl = document.getElementById('savedProjectsList');
+            if (allSaved.length === 0) {
+                listEl.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 20px;">ยังไม่มีโปรเจกต์ที่บันทึกไว้</p>';
+                return;
+            }
+            listEl.innerHTML = '';
+            allSaved.forEach((proj, idx) => {
+                const div = document.createElement('div');
+                div.className = 'saved-item';
+                div.innerHTML = `
+                    <div class="saved-info">
+                        <div style="font-weight: 700; color: var(--accent);">${proj.title}</div>
+                        <div class="saved-date">โดย: ${proj.ownerEmail} | ${proj.updatedAt}</div>
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <button class="btn-primary" style="padding: 5px 10px; font-size: 0.78rem;" onclick="loadSavedProject(${idx})">เปิด</button>
+                        <button style="padding: 5px 8px; font-size: 0.78rem; color: var(--danger);" onclick="deleteSavedProject(${idx})">ลบ</button>
+                    </div>
+                `;
+                listEl.appendChild(div);
+            });
+        }
+
+        function loadSavedProject(index) {
+            const allSaved = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROJECTS) || '[]');
+            if (allSaved[index]) {
+                projectFiles = allSaved[index].files;
+                syncToLocalBridge();
+                renderFileList();
+                runProject();
+                closeModal('savedModal');
+            }
+        }
+
+        function deleteSavedProject(index) {
+            const allSaved = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROJECTS) || '[]');
+            allSaved.splice(index, 1);
+            localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(allSaved));
+            updateSavedCount();
+        }
+
+        // 4. ระบบจัดการไฟล์ ZIP และ HTML
+        document.getElementById('zipInput').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (file.name.toLowerCase().endsWith('.html') || file.name.toLowerCase().endsWith('.htm')) {
+                const text = await file.text();
+                projectFiles = { [file.name]: text };
+                syncToLocalBridge();
+                renderFileList();
+                runProject();
+                await createAndSyncLink();
+                return;
+            }
+
+            const zip = new JSZip();
+            try {
+                const contents = await zip.loadAsync(file);
+                projectFiles = {};
+                for (const [filename, zipEntry] of Object.entries(contents.files)) {
+                    if (!zipEntry.dir && !filename.startsWith('__MACOSX')) {
+                        const cleanName = filename.split('/').pop();
+                        if (cleanName) {
+                            projectFiles[cleanName] = await zipEntry.async('text');
+                        }
+                    }
+                }
+                syncToLocalBridge();
+                renderFileList();
+                runProject();
+                await createAndSyncLink();
+            } catch (err) {
+                alert('แตกไฟล์ ZIP ไม่สำเร็จ: ' + err.message);
+            }
+        });
+
+        function createNewFile(type) {
+            const defaultNames = { html: 'index.html', css: 'style.css', js: 'script.js' };
+            const name = prompt('ตั้งชื่อไฟล์ใหม่:', defaultNames[type] || 'file.txt');
+            if (!name) return;
+            projectFiles[name] = type === 'html' ? '<h1>สวัสดีจากเว็บใหม่</h1>' : '';
+            syncToLocalBridge();
+            renderFileList();
+        }
+
+        function renderFileList() {
+            const listEl = document.getElementById('fileList');
+            const keys = Object.keys(projectFiles);
+            document.getElementById('fileCount').innerText = keys.length;
+            listEl.innerHTML = '';
+
+            keys.forEach((name, idx) => {
+                const ext = name.split('.').pop().toUpperCase();
+                const li = document.createElement('li');
+                li.innerHTML = `<span>${name}</span> <span class="ext-tag">${ext}</span>`;
+                li.onclick = () => selectFile(name, li);
+                listEl.appendChild(li);
+                if (idx === 0) selectFile(name, li);
+            });
+        }
+
+        function selectFile(name, liEl) {
+            if (currentFile && projectFiles[currentFile] !== undefined) {
+                projectFiles[currentFile] = document.getElementById('codeEditor').value;
+            }
+            currentFile = name;
+            document.getElementById('currentFileName').innerText = name;
+            document.getElementById('codeEditor').value = projectFiles[name];
+
+            document.querySelectorAll('.file-list li').forEach(el => el.classList.remove('active'));
+            if (liEl) liEl.classList.add('active');
+        }
+
+        document.getElementById('codeEditor').addEventListener('input', function() {
+            if (currentFile) {
+                projectFiles[currentFile] = this.value;
+                syncToLocalBridge();
+            }
+        });
+
+        // 5. รันโปรเจกต์
+        function runProject() {
+            const keys = Object.keys(projectFiles);
+            if (keys.length === 0) return;
+
+            let htmlFile = keys.find(k => k.toLowerCase() === 'index.html') || keys.find(k => k.toLowerCase().endsWith('.html'));
+            let htmlContent = htmlFile ? projectFiles[htmlFile] : '<h3>ไม่พบไฟล์ .html</h3>';
+
+            let cssContent = '';
+            keys.filter(k => k.toLowerCase().endsWith('.css')).forEach(k => {
+                cssContent += `<style>${projectFiles[k]}</style>
+`;
+            });
+
+            let jsContent = '';
+            keys.filter(k => k.toLowerCase().endsWith('.js')).forEach(k => {
+                jsContent += `<script>${projectFiles[k]}<\/script>
+`;
+            });
+
+            document.getElementById('previewFrame').srcdoc = `${cssContent}${htmlContent}${jsContent}`;
+        }
+
+        // 6. สร้างลิงก์แชร์ & ส่งข้อมูลไปทำงานผ่านเว็บเก่าของคุณ
+        async function createAndSyncLink() {
+            if (Object.keys(projectFiles).length === 0) {
+                alert('กรุณาอัปโหลดไฟล์ก่อนสร้างลิงก์ครับ');
+                return;
+            }
+
+            syncToLocalBridge();
+            const settings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}');
+            const baseDomain = (settings.hostDomain && settings.hostDomain.trim())
+                ? settings.hostDomain.trim().replace(/\/$/, '')
+                : `${window.location.origin}${window.location.pathname}`;
+
+            // หากใส่ GitHub Token ไว้ จะสร้างลิงก์ถาวรผ่าน GitHub Gist
+            if (settings.githubToken && settings.githubToken.trim()) {
+                try {
+                    const res = await fetch('https://api.github.com/gists', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `token ${settings.githubToken.trim()}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            description: 'ZIP Web Runner PRO Shared Project',
+                            public: true,
+                            files: { 'project.json': { content: JSON.stringify(projectFiles) } }
+                        })
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        const shareUrl = `${baseDomain}?gist=${data.id}`;
+                        document.getElementById('shareUrlInput').value = shareUrl;
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            // บีบอัดข้อมูลฝังลงท้ายลิงก์ (ใช้รูปแบบ #v= ให้เข้ากับเว็บเก่าของคุณได้ทันที)
+            const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(projectFiles));
+            const finalUrl = `${baseDomain}#v=${compressed}`;
+            document.getElementById('shareUrlInput').value = finalUrl;
+
+            if (!settings.hostDomain) {
+                window.history.replaceState(null, null, `#v=${compressed}`);
+            }
+
+            // หากเปิดอยู่ภายใน iframe ของเว็บตัวเก่า ให้ส่งข้อมูลกลับไปหาเว็บแม่ทันที
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'ZIP_SANDBOX_SYNC_URL', url: finalUrl, files: projectFiles }, '*');
+            }
+        }
+
+        async function loadFromGist(gistId) {
+            try {
+                const res = await fetch(`https://api.github.com/gists/${gistId}`);
+                const data = await res.json();
+                if (data.files && data.files['project.json']) {
+                    projectFiles = JSON.parse(data.files['project.json'].content);
+                    document.getElementById('shareUrlInput').value = window.location.href;
+                    renderFileList();
+                    runProject();
+                }
+            } catch (e) {
+                alert('ไม่สามารถโหลดข้อมูลจากลิงก์ได้');
+            }
+        }
+
+        function copyShareLink() {
+            const input = document.getElementById('shareUrlInput');
+            if (!input.value) return;
+            input.select();
+            document.execCommand('copy');
+            alert('คัดลอกลิงก์เรียบร้อยแล้ว!');
+        }
+
+        function openInNewTab() {
+            const url = document.getElementById('shareUrlInput').value;
+            if (!url) {
+                alert('กรุณากดสร้างลิงก์แชร์ก่อนครับ');
+                return;
+            }
+            window.open(url, '_blank');
+        }
+
+        // โหมดแสดงผลเต็มจอเมื่อคนอื่นเปิดลิงก์
+        function enterViewerMode() { document.body.classList.add('viewer-mode'); }
+        function exitViewerMode() { document.body.classList.remove('viewer-mode'); }
+
+        // จัดการการตั้งค่า & Modals
+        function saveSettings() {
+            const settings = {
+                hostDomain: document.getElementById('hostDomainInput').value.trim(),
+                githubToken: document.getElementById('githubTokenInput').value.trim()
+            };
+            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+            closeModal('settingsModal');
+            alert('บันทึกการตั้งค่าเชื่อมต่อเว็บหลักเรียบร้อยแล้ว!');
+        }
+
+        function clearSettings() {
+            localStorage.removeItem(STORAGE_KEYS.SETTINGS);
+            loadSettingsUI();
+        }
+
+        function loadSettingsUI() {
+            const settings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}');
+            document.getElementById('hostDomainInput').value = settings.hostDomain || '';
+            document.getElementById('githubTokenInput').value = settings.githubToken || '';
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    </script>
+</body>
+</html>
