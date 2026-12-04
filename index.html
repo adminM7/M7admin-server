@@ -327,6 +327,147 @@ body.shared-mode iframe#previewFrame {
   border-radius: 99px; font-size: 12.5px; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
   display: none; text-align: center; max-width: 90vw;
 }
+
+/* =========================================================================
+   ADVANCED OWNER GUARD / ANTI-LEAK SYSTEM STYLES
+   ========================================================================= */
+.guard-badge {
+  font-size: 10px;
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  font-weight: 700;
+}
+.guard-badge.active {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+#ownerLockOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: radial-gradient(circle at top, #1a0b12 0%, #060811 65%, #030408 100%);
+  color: #f8fafc;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+#ownerLockOverlay.active {
+  display: flex;
+}
+.guard-card {
+  width: 100%;
+  max-width: 470px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  border-radius: 18px;
+  padding: 26px 22px;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 35px rgba(239, 68, 68, 0.15);
+  text-align: center;
+}
+.guard-icon-ring {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.14);
+  border: 2px solid rgba(239, 68, 68, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.25);
+}
+.guard-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fecaca;
+  margin-bottom: 6px;
+}
+.guard-subtitle {
+  font-size: 13px;
+  color: #cbd5e1;
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+.guard-target-box {
+  background: rgba(2, 6, 23, 0.85);
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: #94a3b8;
+  margin-bottom: 14px;
+  word-break: break-all;
+}
+.guard-target-email {
+  color: #38bdf8;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.guard-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  margin-bottom: 14px;
+}
+.guard-status-pill.ok {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+}
+.guard-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.guard-btn-primary {
+  width: 100%;
+  justify-content: center;
+  padding: 11px 14px;
+  font-size: 13px;
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #fff;
+}
+.guard-btn-primary:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+.guard-btn-verify {
+  width: 100%;
+  justify-content: center;
+  padding: 10px 14px;
+  font-size: 13px;
+  background: #10b981;
+  border-color: #10b981;
+  color: #022c22;
+}
+.guard-note {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.5;
+  text-align: left;
+}
+
 </style>
 </head>
 <body>
@@ -343,6 +484,93 @@ body.shared-mode iframe#previewFrame {
   </div>
 </div>
 
+
+<!-- ADVANCED OWNER GUARD / ANTI-LEAK LOCK SCREEN -->
+<div id="ownerLockOverlay" role="dialog" aria-modal="true" aria-labelledby="guardHeading">
+  <div class="guard-card">
+    <div class="guard-icon-ring">🛡️</div>
+    <div id="guardStatusPill" class="guard-status-pill">🔒 ยืนยันตัวตนเจ้าของหน้าสร้างลิงก์</div>
+    <h2 id="guardHeading" class="guard-title">ยืนยันสิทธิ์เจ้าของเว็บหลัก</h2>
+    <p id="guardDesc" class="guard-subtitle">
+      หน้าสร้างลิงก์หลักของ <b>M7 ค่าย</b> ป้องกันการเข้าถึงโดยไม่ได้รับอนุญาต<br>
+      กรุณากรอก <b>อีเมลเจ้าของ</b> และ <b>รหัสยืนยัน</b> ให้ถูกต้องเพื่อเข้าใช้งานหน้าสร้างลิงก์ (เมื่อยืนยันสำเร็จจะเข้าสู่ระบบอัตโนมัติ)
+    </p>
+
+    <div class="field-group" style="text-align:left; margin-bottom:10px;">
+      <label for="guardUnlockInput">1. อีเมลเจ้าของ (Owner Email)</label>
+      <input type="email" id="guardUnlockInput" class="input-box" placeholder="กรอกอีเมลเจ้าของ..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyOwnerEmailOnDevice();}" />
+    </div>
+
+    <div class="field-group" style="text-align:left; margin-bottom:12px;">
+      <label for="guardCodeInput">2. รหัสยืนยันเจ้าของ (Owner Code)</label>
+      <input type="password" id="guardCodeInput" class="input-box" placeholder="กรอกรหัสยืนยัน..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyOwnerEmailOnDevice();}" />
+    </div>
+
+    <div id="guardDetectedInfo" style="margin-bottom:10px; font-size:11.5px; color:#f87171;">สถานะ: คุณไม่ใช่เจ้าของ — กรุณากรอกอีเมลและรหัสยืนยันให้ถูกต้อง</div>
+
+    <div class="guard-actions">
+      <button class="guard-btn-verify" onclick="verifyOwnerEmailOnDevice()">🔓 ยืนยันอีเมล &amp; รหัสยืนยัน (เข้าอัตโนมัติ)</button>
+      <button class="guard-btn-primary" onclick="rejectUnauthorizedAccess()">🚫 คุณไม่ใช่เจ้าของ (บล็อกการเข้าถึง)</button>
+    </div>
+
+    <div class="guard-note">
+      <b>🔒 ระบบป้องกันเต็มรูปแบบ (Full Anti-Leak &amp; Studio Lock):</b><br>
+      • <b>ลิงก์ที่สร้างจากเว็บนี้:</b> คนอื่นสามารถเปิดดูและใช้งานลิงก์ที่สร้างได้ตามปกติ<br>
+      • <b>เว็บตัวหลัก (หน้าสร้างลิงก์/แก้ไข/จัดการไฟล์):</b> ต้องกรอกอีเมลและรหัสยืนยันเจ้าของให้ตรงกันเท่านั้นจึงจะเข้าได้ (ไม่แสดงอีเมลหรือรหัสบนหน้าจอ)<br>
+      • <b>บล็อกการเปิดกล้อง &amp; ป้องกันทุกทาง:</b> ปิดกั้นการเข้าถึงกล้อง/ไมโครโฟน (`getUserMedia` / `enumerateDevices` / `MediaRecorder` / `showPicker`) และป้องกันการกด Inspect / ลัดคีย์บอร์ด / ดึงโค้ดโดยไม่ได้รับอนุญาต
+    </div>
+  </div>
+</div>
+
+<!-- ADVANCED SECURITY SETTINGS MODAL -->
+<div id="securityModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <span>🛡️ ตั้งค่าระบบป้องกันขั้นสูง &amp; ป้องกันลิงก์รั่ว</span>
+      <button onclick="closeModal('securityModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="success-box">
+        <b>🛡️ ระบบป้องกันขั้นสูง (Owner Email Lock + Anti-Leak Guard):</b><br>
+        • ตรวจสอบการมีอยู่ของอีเมลเจ้าของในเครื่อง/เบราว์เซอร์ทุกครั้งที่เปิดลิงก์หรือสลับแท็บ<br>
+        • หากไม่ใช่อีเมลเจ้าของหรือเปิดในเครื่องอื่นที่ไม่ผ่านการยืนยัน ระบบจะเด้งหน้าแจ้งเตือน <b>"คุณไม่ใช่เจ้าของ"</b> และซ่อนเนื้อหาเว็บทันที<br>
+        • ป้องกันการกด Inspect / คัดลอก / ดึงลิงก์ตรงแบบไม่รับอนุญาตเมื่อเปิดโหมดป้องกันเข้มงวด
+      </div>
+
+      <div class="field-group">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main);">
+          <input type="checkbox" id="secEnabledCheckbox" style="width:16px; height:16px; accent-color:var(--primary);" />
+          <span>เปิดใช้งานระบบป้องกันขั้นสูง (บังคับตรวจอีเมลเจ้าของก่อนเข้าเว็บ)</span>
+        </label>
+      </div>
+
+      <div class="field-group">
+        <label>อีเมลเจ้าของที่อนุญาต (Authorized Owner Email)</label>
+        <input type="email" id="secOwnerEmailInput" class="input-box" placeholder="bubii2076422528h@gmail.com" />
+      </div>
+
+      <div class="field-group">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main);">
+          <input type="checkbox" id="secAutoScanDeviceCheckbox" style="width:16px; height:16px; accent-color:var(--primary);" />
+          <span>สแกนหาอีเมลในเครื่องอัตโนมัติ (Storage, Cookie, Account, แท็บอื่นในเบราว์เซอร์)</span>
+        </label>
+      </div>
+
+      <div class="field-group">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main);">
+          <input type="checkbox" id="secStrictAntiLeakCheckbox" style="width:16px; height:16px; accent-color:var(--primary);" />
+          <span>โหมดกันลิงก์รั่วเข้มงวด (บล็อกคลิกขวา / ป้องกันการเปิดลิงก์ตรงหากไม่ผ่านการตรวจอีเมล)</span>
+        </label>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-primary" style="flex:1; justify-content:center;" onclick="saveSecurityConfigFromModal()">💾 บันทึก &amp; เปิดใช้ระบบป้องกัน</button>
+        <button class="btn-success" onclick="authorizeCurrentDeviceNow()">✅ ผูกอีเมลนี้กับเครื่องปัจจุบัน</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <input type="file" id="fileInput" style="display:none" />
 <input type="file" id="addAssetInput" style="display:none" multiple />
 <input type="file" id="backupImportInput" style="display:none" />
@@ -354,6 +582,9 @@ body.shared-mode iframe#previewFrame {
     <span class="badge">CLOUD SHORT LINK</span>
   </div>
   <div class="top-actions">
+    <span id="guardHeaderBadge" class="guard-badge" title="สถานะระบบป้องกันหน้าเว็บหลัก">🔒 OWNER LOCK</span>
+    <button onclick="lockStudioNow()" id="lockNowBtn">🔒 ล็อกหน้าเว็บ</button>
+    <button onclick="openModal('securityModal')" id="securityBtn">🛡️ ความปลอดภัย</button>
     <button onclick="openModal('guiModal')">🎨 ตกแต่ง GUI</button>
     <button onclick="openModal('savedModal')">📂 ที่บันทึก (<span id="savedCount">0</span>)</button>
     <button onclick="openModal('accountModal')" id="accountBtn">👤 สมัครอีเมล</button>
@@ -665,9 +896,420 @@ document.getElementById('linkEngineModeSelect').addEventListener('change', funct
   document.getElementById('customApiGroup').style.display = e.target.value === 'self-api' ? 'flex' : 'none';
 });
 
+
+// =========================================================================
+// ADVANCED OWNER EMAIL GUARD, CAMERA BLOCKER & STUDIO-ONLY LOCK ENGINE
+// =========================================================================
+const DEFAULT_PROTECTED_OWNER_EMAIL = 'bubii2076422528h@gmail.com';
+const DEFAULT_PROTECTED_OWNER_CODE = '2076422528';
+const SECURITY_CONFIG_KEY = 'm7camp_owner_guard_config_v1';
+const DEVICE_VERIFIED_KEY = 'm7camp_device_owner_verified_v1';
+const DEVICE_CODE_VERIFIED_KEY = 'm7camp_device_owner_code_verified_v1';
+const STUDIO_SESSION_UNLOCK_KEY = 'm7camp_studio_session_unlocked_v1';
+const GUARD_CHANNEL_NAME = 'm7camp_owner_guard_channel_v1';
+
+const defaultSecurityConfig = {
+  enabled: true,
+  ownerEmail: DEFAULT_PROTECTED_OWNER_EMAIL,
+  ownerCode: DEFAULT_PROTECTED_OWNER_CODE,
+  autoScanDevice: false,
+  strictAntiLeak: true,
+  blockCamera: true
+};
+
+let guardAuthorizedSession = false;
+let guardChannel = null;
+let pendingGeneratedLinkUrl = '';
+
+function normalizeEmail(email) {
+  return String(email || '').trim().toLowerCase();
+}
+
+function normalizeCode(code) {
+  return String(code || '').trim();
+}
+
+function isGeneratedShareHash() {
+  const rawHash = String(window.location.hash || '').split('&')[0].split('?')[0];
+  return (
+    rawHash.startsWith('#g=') ||
+    rawHash.startsWith('#s=') ||
+    rawHash.startsWith('#c=') ||
+    rawHash.startsWith('#share=') ||
+    rawHash.startsWith('#project=')
+  );
+}
+
+// Block camera & media capture devices across all entry paths
+(function installCameraAndMediaBlocker() {
+  function denyMedia(reason) {
+    return Promise.reject(new DOMException(reason || 'Camera access is blocked by M7 Guard', 'NotAllowedError'));
+  }
+
+  try {
+    if (navigator.mediaDevices) {
+      navigator.mediaDevices.getUserMedia = function() {
+        return denyMedia('การเปิดกล้องหรือไมโครโฟนถูกปิดกั้นโดยระบบความปลอดภัย M7');
+      };
+      navigator.mediaDevices.getDisplayMedia = function() {
+        return denyMedia('การบันทึก/แชร์หน้าจอถูกปิดกั้นโดยระบบความปลอดภัย M7');
+      };
+      navigator.mediaDevices.enumerateDevices = function() {
+        return Promise.resolve([]);
+      };
+    }
+  } catch (e) {}
+
+  try {
+    navigator.getUserMedia = function(c, s, err) {
+      if (typeof err === 'function') err(new DOMException('Camera blocked', 'NotAllowedError'));
+    };
+    navigator.webkitGetUserMedia = navigator.getUserMedia;
+    navigator.mozGetUserMedia = navigator.getUserMedia;
+  } catch (e) {}
+
+  try {
+    if (window.MediaRecorder) {
+      window.MediaRecorder.prototype.start = function() {
+        throw new DOMException('MediaRecorder blocked by M7 Guard', 'NotAllowedError');
+      };
+    }
+  } catch (e) {}
+
+  try {
+    HTMLInputElement.prototype.showPicker = function() {
+      if (this.type === 'file' && this.hasAttribute('capture')) {
+        throw new DOMException('Camera picker blocked by M7 Guard', 'NotAllowedError');
+      }
+      return HTMLElement.prototype.click.call(this);
+    };
+  } catch (e) {}
+
+  document.addEventListener('change', function(ev) {
+    const t = ev.target;
+    if (t && t.tagName === 'INPUT' && t.type === 'file' && t.hasAttribute('capture')) {
+      t.value = '';
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      alert('🚫 ระบบป้องกันไม่ให้เปิดกล้องผ่านช่องอัปโหลดไฟล์ครับ');
+    }
+  }, true);
+})();
+
+function loadSecurityConfig() {
+  try {
+    const raw = safeGetItem(SECURITY_CONFIG_KEY);
+    if (!raw) return Object.assign({}, defaultSecurityConfig);
+    const parsed = JSON.parse(raw);
+    return Object.assign({}, defaultSecurityConfig, parsed || {}, {
+      enabled: true,
+      ownerEmail: normalizeEmail((parsed && parsed.ownerEmail) || DEFAULT_PROTECTED_OWNER_EMAIL) || DEFAULT_PROTECTED_OWNER_EMAIL,
+      ownerCode: normalizeCode((parsed && parsed.ownerCode) || DEFAULT_PROTECTED_OWNER_CODE) || DEFAULT_PROTECTED_OWNER_CODE,
+      blockCamera: true
+    });
+  } catch (e) {
+    return Object.assign({}, defaultSecurityConfig);
+  }
+}
+
+function saveSecurityConfig(cfg) {
+  const cleanCfg = {
+    enabled: true,
+    ownerEmail: normalizeEmail(cfg.ownerEmail) || DEFAULT_PROTECTED_OWNER_EMAIL,
+    ownerCode: normalizeCode(cfg.ownerCode) || DEFAULT_PROTECTED_OWNER_CODE,
+    autoScanDevice: false,
+    strictAntiLeak: cfg.strictAntiLeak !== false,
+    blockCamera: true
+  };
+  safeSetItem(SECURITY_CONFIG_KEY, JSON.stringify(cleanCfg));
+  updateGuardHeaderBadge();
+  return cleanCfg;
+}
+
+function updateGuardHeaderBadge() {
+  const badge = document.getElementById('guardHeaderBadge');
+  if (!badge) return;
+  badge.className = guardAuthorizedSession ? 'guard-badge active' : 'guard-badge';
+  badge.textContent = guardAuthorizedSession ? '🛡️ OWNER UNLOCKED' : '🔒 OWNER LOCK';
+  badge.title = 'ระบบป้องกันหน้าเว็บหลัก (ต้องกรอกอีเมล + รหัสยืนยัน)';
+}
+
+function getDeviceVerifiedEmail() {
+  try {
+    const sessVer = normalizeEmail(window.sessionStorage ? sessionStorage.getItem(DEVICE_VERIFIED_KEY) : '');
+    if (sessVer) return sessVer;
+  } catch (e) {}
+  return '';
+}
+
+function getDeviceVerifiedCode() {
+  try {
+    const sessCode = normalizeCode(window.sessionStorage ? sessionStorage.getItem(DEVICE_CODE_VERIFIED_KEY) : '');
+    if (sessCode) return sessCode;
+  } catch (e) {}
+  return '';
+}
+
+function setDeviceVerifiedCredentials(email, code) {
+  const cleanEmail = normalizeEmail(email);
+  const cleanCode = normalizeCode(code);
+  try {
+    if (window.sessionStorage) {
+      if (cleanEmail) sessionStorage.setItem(DEVICE_VERIFIED_KEY, cleanEmail);
+      if (cleanCode) sessionStorage.setItem(DEVICE_CODE_VERIFIED_KEY, cleanCode);
+      sessionStorage.setItem(STUDIO_SESSION_UNLOCK_KEY, '1');
+    }
+  } catch (e) {}
+}
+
+function clearStudioSessionUnlock() {
+  guardAuthorizedSession = false;
+  try {
+    if (window.sessionStorage) {
+      sessionStorage.removeItem(DEVICE_VERIFIED_KEY);
+      sessionStorage.removeItem(DEVICE_CODE_VERIFIED_KEY);
+      sessionStorage.removeItem(STUDIO_SESSION_UNLOCK_KEY);
+    }
+  } catch (e) {}
+}
+
+function isStudioSessionUnlocked(expectedEmail, expectedCode) {
+  try {
+    if (!window.sessionStorage) return false;
+    const flag = sessionStorage.getItem(STUDIO_SESSION_UNLOCK_KEY);
+    const vEmail = normalizeEmail(sessionStorage.getItem(DEVICE_VERIFIED_KEY));
+    const vCode = normalizeCode(sessionStorage.getItem(DEVICE_CODE_VERIFIED_KEY));
+    return flag === '1' && vEmail === normalizeEmail(expectedEmail) && vCode === normalizeCode(expectedCode);
+  } catch (e) {
+    return false;
+  }
+}
+
+function showOwnerLockScreen(customMessage) {
+  const overlay = document.getElementById('ownerLockOverlay');
+  const pill = document.getElementById('guardStatusPill');
+  const heading = document.getElementById('guardHeading');
+  const desc = document.getElementById('guardDesc');
+  const detectedEl = document.getElementById('guardDetectedInfo');
+
+  heading.textContent = 'ยืนยันสิทธิ์เจ้าของเว็บหลัก';
+  pill.className = 'guard-status-pill';
+  pill.textContent = '🔒 คุณไม่ใช่เจ้าของ — กรุณากรอกอีเมลและรหัสยืนยัน';
+  desc.innerHTML = 'หน้าสร้างลิงก์หลักของ <b>M7 ค่าย</b> ป้องกันการเข้าถึงโดยไม่ได้รับอนุญาต<br>' +
+    'กรุณากรอก <b>อีเมลเจ้าของ</b> และ <b>รหัสยืนยัน</b> ให้ถูกต้องเพื่อเข้าใช้งานอัตโนมัติ';
+
+  if (detectedEl) {
+    detectedEl.style.color = '#f87171';
+    detectedEl.textContent = customMessage || 'สถานะ: ยังไม่ได้ยืนยันตัวตนเจ้าของ — กรุณากรอกอีเมลและรหัสยืนยันให้ถูกต้อง';
+  }
+
+  const frame = document.getElementById('previewFrame');
+  if (frame && !isGeneratedShareHash()) {
+    try { frame.src = 'about:blank'; } catch (e) {}
+  }
+
+  overlay.classList.add('active');
+
+  setTimeout(function() {
+    const emailInput = document.getElementById('guardUnlockInput');
+    if (emailInput && document.activeElement !== document.getElementById('guardCodeInput')) {
+      try { emailInput.focus(); } catch (e) {}
+    }
+  }, 60);
+}
+
+function hideOwnerLockScreen() {
+  const overlay = document.getElementById('ownerLockOverlay');
+  if (overlay) overlay.classList.remove('active');
+}
+
+function enforceOwnerGuard(options) {
+  const opts = options || {};
+  const cfg = loadSecurityConfig();
+  updateGuardHeaderBadge();
+
+  if (isGeneratedShareHash()) {
+    return true;
+  }
+
+  const expectedEmail = normalizeEmail(cfg.ownerEmail) || DEFAULT_PROTECTED_OWNER_EMAIL;
+  const expectedCode = normalizeCode(cfg.ownerCode) || DEFAULT_PROTECTED_OWNER_CODE;
+
+  if (guardAuthorizedSession && isStudioSessionUnlocked(expectedEmail, expectedCode)) {
+    hideOwnerLockScreen();
+    if (opts.onAuthorized) opts.onAuthorized();
+    return true;
+  }
+
+  guardAuthorizedSession = false;
+  showOwnerLockScreen(opts.message || '');
+  return false;
+}
+
+function verifyOwnerEmailOnDevice() {
+  const cfg = loadSecurityConfig();
+  const expectedEmail = normalizeEmail(cfg.ownerEmail) || DEFAULT_PROTECTED_OWNER_EMAIL;
+  const expectedCode = normalizeCode(cfg.ownerCode) || DEFAULT_PROTECTED_OWNER_CODE;
+
+  const emailEl = document.getElementById('guardUnlockInput');
+  const codeEl = document.getElementById('guardCodeInput');
+  const enteredEmail = normalizeEmail(emailEl ? emailEl.value : '');
+  const enteredCode = normalizeCode(codeEl ? codeEl.value : '');
+
+  if (!enteredEmail || !enteredCode) {
+    showOwnerLockScreen('สถานะ: คุณไม่ใช่เจ้าของ — กรุณากรอกทั้งอีเมลและรหัสยืนยันให้ครบถ้วน');
+    if (!enteredEmail && emailEl) emailEl.focus();
+    else if (!enteredCode && codeEl) codeEl.focus();
+    return;
+  }
+
+  if (enteredEmail !== expectedEmail || enteredCode !== expectedCode) {
+    if (codeEl) codeEl.value = '';
+    showOwnerLockScreen('สถานะ: คุณไม่ใช่เจ้าของ — อีเมลหรือรหัสยืนยันไม่ถูกต้อง');
+    if (emailEl) emailEl.focus();
+    return;
+  }
+
+  setDeviceVerifiedCredentials(expectedEmail, expectedCode);
+  guardAuthorizedSession = true;
+  updateGuardHeaderBadge();
+  hideOwnerLockScreen();
+
+  if (emailEl) emailEl.value = '';
+  if (codeEl) codeEl.value = '';
+
+  showToast('🛡️ ยืนยันเจ้าของสำเร็จ! กำลังเข้าสู่หน้าสร้างลิงก์อัตโนมัติ...');
+
+  if (Object.keys(currentFiles).length === 0) {
+    createStarterProject();
+  } else {
+    activateWorkspace();
+    if (!pendingGeneratedLinkUrl) {
+      saveAndGeneratePublicLink(true);
+    }
+  }
+}
+
+function rejectUnauthorizedAccess() {
+  clearStudioSessionUnlock();
+  updateGuardHeaderBadge();
+  const emailEl = document.getElementById('guardUnlockInput');
+  const codeEl = document.getElementById('guardCodeInput');
+  if (emailEl) emailEl.value = '';
+  if (codeEl) codeEl.value = '';
+  showOwnerLockScreen('🚫 คุณไม่ใช่เจ้าของ — ระบบบล็อกการเข้าถึงหน้าเว็บหลักเรียบร้อยแล้ว');
+  showToast('🚫 คุณไม่ใช่เจ้าของ — ปฏิเสธการเข้าถึงหน้าเว็บหลัก');
+}
+
+function lockStudioNow() {
+  clearStudioSessionUnlock();
+  updateGuardHeaderBadge();
+  showOwnerLockScreen('🔒 ล็อกหน้าเว็บหลักแล้ว — กรุณากรอกอีเมลและรหัสยืนยันเพื่อเข้าใช้งาน');
+  showToast('🔒 ล็อกหน้าเว็บหลักเรียบร้อย');
+}
+
+function openSecurityModal() {
+  if (!enforceOwnerGuard({ message: 'สถานะ: ต้องยืนยันอีเมลและรหัสยืนยันเจ้าของก่อนเปิดตั้งค่าความปลอดภัย' })) {
+    return;
+  }
+  const cfg = loadSecurityConfig();
+  document.getElementById('secEnabledCheckbox').checked = true;
+  document.getElementById('secOwnerEmailInput').value = cfg.ownerEmail || DEFAULT_PROTECTED_OWNER_EMAIL;
+  document.getElementById('secAutoScanDeviceCheckbox').checked = false;
+  document.getElementById('secStrictAntiLeakCheckbox').checked = cfg.strictAntiLeak !== false;
+  document.getElementById('securityModal').classList.add('open');
+}
+
+function saveSecurityConfigFromModal() {
+  if (!enforceOwnerGuard()) return;
+  const ownerEmail = normalizeEmail(document.getElementById('secOwnerEmailInput').value) || DEFAULT_PROTECTED_OWNER_EMAIL;
+  const strictAntiLeak = document.getElementById('secStrictAntiLeakCheckbox').checked;
+  const currentCfg = loadSecurityConfig();
+
+  saveSecurityConfig({
+    enabled: true,
+    ownerEmail: ownerEmail,
+    ownerCode: currentCfg.ownerCode || DEFAULT_PROTECTED_OWNER_CODE,
+    autoScanDevice: false,
+    strictAntiLeak: strictAntiLeak,
+    blockCamera: true
+  });
+
+  closeModal('securityModal');
+  showToast('🛡️ บันทึกระบบป้องกันหน้าเว็บหลักเรียบร้อย');
+}
+
+function authorizeCurrentDeviceNow() {
+  const cfg = loadSecurityConfig();
+  const ownerEmail = normalizeEmail(document.getElementById('secOwnerEmailInput').value) || DEFAULT_PROTECTED_OWNER_EMAIL;
+  const ownerCode = normalizeCode(cfg.ownerCode) || DEFAULT_PROTECTED_OWNER_CODE;
+  setDeviceVerifiedCredentials(ownerEmail, ownerCode);
+  guardAuthorizedSession = true;
+  updateGuardHeaderBadge();
+  hideOwnerLockScreen();
+  closeModal('securityModal');
+  showToast('✅ ยืนยันสิทธิ์เซสชันนี้เรียบร้อยแล้ว');
+}
+
+// Intercept clicks on any main studio action buttons/controls when not in a generated share link
+document.addEventListener('click', function(e) {
+  if (isGeneratedShareHash()) return;
+  const lockOverlay = document.getElementById('ownerLockOverlay');
+  if (lockOverlay && lockOverlay.contains(e.target)) return;
+
+  const cfg = loadSecurityConfig();
+  const expectedEmail = normalizeEmail(cfg.ownerEmail) || DEFAULT_PROTECTED_OWNER_EMAIL;
+  const expectedCode = normalizeCode(cfg.ownerCode) || DEFAULT_PROTECTED_OWNER_CODE;
+
+  if (!guardAuthorizedSession || !isStudioSessionUnlocked(expectedEmail, expectedCode)) {
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    showOwnerLockScreen('สถานะ: คุณไม่ใช่เจ้าของ — กรุณากรอกอีเมลและรหัสยืนยันก่อนใช้งาน');
+  }
+}, true);
+
+document.addEventListener('contextmenu', function(e) {
+  if (isGeneratedShareHash()) return;
+  const cfg = loadSecurityConfig();
+  if (cfg.strictAntiLeak) {
+    e.preventDefault();
+    if (!guardAuthorizedSession) {
+      showOwnerLockScreen('สถานะ: ป้องกันการคลิกขวา/ตรวจสอบโค้ด — กรุณากรอกอีเมลและรหัสยืนยัน');
+    }
+  }
+}, true);
+
+document.addEventListener('keydown', function(e) {
+  if (isGeneratedShareHash()) return;
+  const cfg = loadSecurityConfig();
+  if (cfg.strictAntiLeak) {
+    const isDevToolsShortcut =
+      e.key === 'F12' ||
+      (e.ctrlKey && e.shiftKey && ['I', 'J', 'C', 'i', 'j', 'c'].includes(e.key)) ||
+      (e.metaKey && e.altKey && ['I', 'J', 'C', 'i', 'j', 'c'].includes(e.key)) ||
+      (e.ctrlKey && ['u', 'U', 's', 'S'].includes(e.key)) ||
+      (e.metaKey && ['u', 'U', 's', 'S'].includes(e.key));
+    if (isDevToolsShortcut) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!guardAuthorizedSession) {
+        showOwnerLockScreen('สถานะ: ป้องกันการกดปุ่มลัดดูโค้ด — กรุณากรอกอีเมลและรหัสยืนยัน');
+      }
+    }
+  }
+}, true);
+
+window.addEventListener('hashchange', function() {
+  if (!isGeneratedShareHash()) {
+    enforceOwnerGuard({ message: 'สถานะ: กรุณากรอกอีเมลและรหัสยืนยันเพื่อเข้าใช้งานหน้าเว็บหลัก' });
+  }
+});
+
 window.addEventListener('DOMContentLoaded', async function() {
   applyGuiPrefs(loadGuiPrefs());
   updateAccountUI();
+  updateGuardHeaderBadge();
   await refreshSavedCount();
 
   document.getElementById('customBaseUrlInput').value = safeGetItem(CUSTOM_BASE_KEY) || '';
@@ -684,15 +1326,22 @@ window.addEventListener('DOMContentLoaded', async function() {
   const cleanHash = rawHash.split('&')[0].split('?')[0];
   if (cleanHash.startsWith('#g=')) {
     await loadFromCloudShortCode(cleanHash.slice(3));
+    return;
   } else if (cleanHash.startsWith('#s=')) {
     await loadFromShortSlug(cleanHash.slice(3));
+    return;
   } else if (cleanHash.startsWith('#c=')) {
     await loadFromCompressedHash(cleanHash.slice(3));
+    return;
   } else if (cleanHash.startsWith('#share=')) {
     await loadFromPublicShareHash(cleanHash.slice(7));
+    return;
   } else if (cleanHash.startsWith('#project=')) {
     await loadFromLocalProject(cleanHash.slice(9));
+    return;
   }
+
+  enforceOwnerGuard({ message: 'สถานะ: กรุณากรอกอีเมลและรหัสยืนยันเพื่อเข้าใช้งานหน้าสร้างลิงก์' });
 });
 
 function showLoading(show, text, errorMsg) {
@@ -732,6 +1381,7 @@ function openModal(id) {
   if (id === 'savedModal') renderSavedList();
   if (id === 'accountModal') renderAccountModal();
   if (id === 'guiModal') applyGuiPrefs(loadGuiPrefs());
+  if (id === 'securityModal') { openSecurityModal(); return; }
   document.getElementById(id).classList.add('open');
 }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -1829,12 +2479,15 @@ async function saveAndGeneratePublicLink(silent) {
   const customApiUrl = (safeGetItem(CUSTOM_API_KEY) || '').trim();
   let shareUrl = '';
 
+  const secCfg = loadSecurityConfig();
   const payloadObj = {
     n: currentProjectName,
     f: currentFiles,
     e: expiresAt,
     m: expiryMode,
-    o: getCreatorMeta().name
+    o: getCreatorMeta().name,
+    g: secCfg.enabled ? 1 : 0,
+    oe: secCfg.ownerEmail
   };
 
   // 1. Custom Self-Hosted Server API (if configured)
@@ -1939,6 +2592,7 @@ function applyLoadedOwnerInfo(data) {
 
 // Load by Cross-Device Cloud Short Code (#g=...)
 async function loadFromCloudShortCode(cloudCode) {
+  if (!isGeneratedShareHash() && !enforceOwnerGuard()) { showLoading(false); return; }
   showLoading(true, '☁️ กำลังเปิดหน้าเว็บ M7 ค่าย...');
   try {
     const data = await fetchFromCrossDeviceCloud(cloudCode);
@@ -1960,6 +2614,7 @@ async function loadFromCloudShortCode(cloudCode) {
 
 // Load by Local Short Slug (#s=xxxxxx)
 async function loadFromShortSlug(slug) {
+  if (!isGeneratedShareHash() && !enforceOwnerGuard()) { showLoading(false); return; }
   showLoading(true, '⚡ กำลังเปิดลิงก์สั้น M7 ค่าย...');
   try {
     const customApiUrl = (safeGetItem(CUSTOM_API_KEY) || '').trim();
@@ -1994,6 +2649,7 @@ async function loadFromShortSlug(slug) {
 
 // Load by Compact Deflate-Raw Hash (#c=...)
 async function loadFromCompressedHash(encoded) {
+  if (!isGeneratedShareHash() && !enforceOwnerGuard()) { showLoading(false); return; }
   showLoading(true, '🌐 กำลังเปิดหน้าเว็บ M7 ค่าย...');
   try {
     const jsonStr = await decompressCompactPayload(encoded);
@@ -2015,6 +2671,7 @@ async function loadFromCompressedHash(encoded) {
 
 // Legacy #share= support
 async function loadFromPublicShareHash(encoded) {
+  if (!isGeneratedShareHash() && !enforceOwnerGuard()) { showLoading(false); return; }
   showLoading(true, '🌐 กำลังเปิดหน้าเว็บ...');
   try {
     let cleaned = (encoded || '').replace(/\s+/g, '');
@@ -2038,6 +2695,7 @@ async function loadFromPublicShareHash(encoded) {
 }
 
 async function loadFromLocalProject(projId) {
+  if (!isGeneratedShareHash() && !enforceOwnerGuard()) { showLoading(false); return; }
   const record = await getProjectFromDB(projId);
   if (!record) { showLoading(true, '', '⚠️ ไม่พบข้อมูลโปรเจกต์นี้'); return; }
   if (isLinkExpired(record.expiresAt)) {
