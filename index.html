@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ZIP Web Sandbox PRO v12 — Self-Hosted Link & GUI Studio</title>
+<title>M7 ค่าย — Self-Hosted Short Link & GUI Studio</title>
 <style>
 :root {
   --bg-dark: #060a13;
@@ -78,14 +78,14 @@ header {
   border-bottom: 1px solid var(--border);
   padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; z-index: 20;
 }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; letter-spacing: 0.2px; }
 .logo {
-  width: 32px; height: 32px; border-radius: var(--radius-base);
+  width: 34px; height: 34px; border-radius: var(--radius-base);
   background: linear-gradient(135deg, var(--primary), #10b981);
   box-shadow: 0 0 14px var(--primary-glow);
-  display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 14px;
 }
-.badge { font-size: 10px; background: rgba(16,185,129,0.18); color: #34d399; padding: 2px 8px; border-radius: 99px; border: 1px solid rgba(16,185,129,0.4); }
+.badge { font-size: 10px; background: rgba(16,185,129,0.18); color: #34d399; padding: 2px 8px; border-radius: 99px; border: 1px solid rgba(16,185,129,0.4); font-weight: 700; }
 
 .top-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 button {
@@ -112,9 +112,16 @@ button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 .tag-public { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
 .tag-cloud { background: rgba(14,165,233,0.2); color: #38bdf8; border: 1px solid rgba(14,165,233,0.4); }
 .tag-temp { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+
+.expiry-select-inline {
+  background: var(--bg-dark); border: 1px solid var(--border); color: var(--text-main);
+  padding: 5px 8px; border-radius: calc(var(--radius-base) - 2px); font-size: 12px; font-weight: 600; outline: none; cursor: pointer;
+}
+.expiry-select-inline:focus { border-color: var(--primary); }
+
 .link-input {
-  flex: 1; min-width: 180px; background: var(--bg-dark); border: 1px solid var(--border);
-  color: var(--text-main); padding: 6px 10px; border-radius: calc(var(--radius-base) - 2px); font-size: 12px; outline: none;
+  flex: 1; min-width: 170px; background: var(--bg-dark); border: 1px solid var(--border);
+  color: #38bdf8; font-weight: 600; padding: 6px 10px; border-radius: calc(var(--radius-base) - 2px); font-size: 12px; outline: none;
 }
 .link-input:focus { border-color: var(--primary); }
 
@@ -326,7 +333,7 @@ body.shared-mode iframe#previewFrame {
 
 <div id="loadingScreen" class="loading-screen">
   <div id="loadingSpinner" class="spinner"></div>
-  <div id="loadingText" style="font-size:14px; color:#cbd5e1; text-align:center;">กำลังโหลดหน้าเว็บ...</div>
+  <div id="loadingText" style="font-size:14px; color:#cbd5e1; text-align:center;">กำลังเปิดหน้าเว็บ...</div>
   <div id="loadingErrorBox" style="display:none; flex-direction:column; align-items:center; gap:10px; margin-top:8px;">
     <div class="error-banner" id="loadingErrorMsg">❌ ไม่สามารถเปิดลิงก์นี้ได้</div>
     <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
@@ -342,9 +349,9 @@ body.shared-mode iframe#previewFrame {
 
 <header>
   <div class="brand">
-    <div class="logo" id="brandLogo">Z</div>
-    <span id="brandTitle">ZIP Sandbox</span>
-    <span class="badge">V12 SELF-LINK</span>
+    <div class="logo" id="brandLogo">M7</div>
+    <span id="brandTitle">M7 ค่าย</span>
+    <span class="badge">SHORT LINK PRO</span>
   </div>
   <div class="top-actions">
     <button onclick="openModal('guiModal')">🎨 ตกแต่ง GUI</button>
@@ -355,17 +362,22 @@ body.shared-mode iframe#previewFrame {
 </header>
 
 <div id="localFileWarning" class="local-warning">
-  <span>⚠️ คุณเปิดไฟล์จากในเครื่อง (<code>file://</code>) หากอัปโหลดไฟล์นี้ขึ้นเว็บของคุณเอง หรือตั้งค่าโดเมนเว็บของคุณ ลิงก์จะชี้ตรงไปที่เว็บของคุณทันทีโดยไม่ง้อ GitHub!</span>
+  <span>⚠️ คุณเปิดไฟล์จากในเครื่อง (<code>file://</code>) หากวางไฟล์นี้บนเว็บของคุณเอง หรือตั้งค่าโดเมนเว็บคุณ จะได้ลิงก์สั้นชี้ตรงเข้าเว็บคุณทันทีโดยไม่ง้อ GitHub!</span>
   <button class="btn-warning" style="padding:5px 10px; font-size:11px;" onclick="openModal('shareOptionsModal')">🌐 ตั้งค่าโดเมนเว็บ</button>
 </div>
 
 <div id="linkBar" class="link-bar">
   <span class="status-dot"></span>
-  <span id="linkModeTag" class="link-mode-tag tag-public">🌐 ลิงก์เว็บคุณเอง (Self-Contained)</span>
+  <span id="linkModeTag" class="link-mode-tag tag-public">⚡ ลิงก์สั้นเว็บคุณเอง</span>
+  <select id="linkExpirySelect" class="expiry-select-inline" onchange="onExpiryChanged()" title="ตั้งเวลาหมดอายุของลิงก์">
+    <option value="1d">⏳ อายุ 1 วัน</option>
+    <option value="1y">📅 อายุ 1 ปี</option>
+    <option value="perm" selected>♾️ ถาวร (ไม่มีวันหมดอายุ)</option>
+  </select>
   <input type="text" id="shareUrlInput" class="link-input" readonly />
-  <button id="copyBtn" onclick="copyShareUrl()">📋 คัดลอกลิงก์</button>
+  <button id="copyBtn" class="btn-primary" onclick="copyShareUrl()">📋 คัดลอกลิงก์</button>
   <button id="nativeShareBtn" class="btn-info" onclick="shareViaSystem()">📤 แชร์ลิงก์</button>
-  <button id="updateLinkBtn" class="btn-success" onclick="saveAndGeneratePublicLink()">💾 บันทึก & สร้างลิงก์</button>
+  <button id="updateLinkBtn" class="btn-success" onclick="saveAndGeneratePublicLink()">💾 บันทึก & อัปเดตลิงก์</button>
   <button onclick="openModal('shareOptionsModal')">⚙️ ระบบลิงก์</button>
 </div>
 
@@ -379,8 +391,8 @@ body.shared-mode iframe#previewFrame {
   <div id="emptyState" class="empty-state">
     <div class="drop-card">
       <div style="font-size: 44px;">🚀</div>
-      <h2>อัปโหลดไฟล์ ZIP หรือ HTML สร้างลิงก์บนเว็บคุณเอง</h2>
-      <p>บันทึกแล้วสร้างลิงก์ตรงเข้าเว็บของคุณทันทีโดยไม่ต้องพึ่งพา GitHub พร้อมระบบตกแต่ง GUI เต็มรูปแบบ</p>
+      <h2>M7 ค่าย — ระบบสร้างลิงก์สั้นบนเว็บคุณเอง</h2>
+      <p>อัปโหลดไฟล์ ZIP หรือ HTML แล้วระบบจะสร้างลิงก์สั้นพร้อมตั้งเวลาหมดอายุ (1 วัน / 1 ปี / ถาวร) เชื่อมต่อกับเว็บคุณโดยตรง</p>
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
         <button class="btn-primary" style="padding:11px 18px; font-size:14px;" onclick="triggerFilePick()">📁 เลือกไฟล์ ZIP / HTML</button>
         <button style="padding:11px 16px; font-size:14px;" onclick="createStarterProject()">✨ สร้างโปรเจกต์ตัวอย่าง</button>
@@ -480,7 +492,7 @@ body.shared-mode iframe#previewFrame {
 
       <div class="field-group">
         <label>ชื่อแบรนด์หัวเว็บของคุณ (Custom Header Brand)</label>
-        <input type="text" id="customBrandInput" class="input-box" placeholder="เช่น My Web Studio" oninput="setGuiOption('brandTitle', this.value)" />
+        <input type="text" id="customBrandInput" class="input-box" placeholder="เช่น M7 ค่าย" oninput="setGuiOption('brandTitle', this.value)" />
       </div>
 
       <div style="display:flex; gap:8px; margin-top:4px;">
@@ -513,34 +525,35 @@ body.shared-mode iframe#previewFrame {
   </div>
 </div>
 
-<!-- Self-Hosted Link Settings Modal -->
+<!-- Self-Hosted Short Link Settings Modal -->
 <div id="shareOptionsModal" class="modal-backdrop">
   <div class="modal">
     <div class="modal-head">
-      <span>⚙️ ระบบสร้างลิงก์บนเว็บคุณเอง (ไม่ง้อ GitHub)</span>
+      <span>⚙️ ระบบลิงก์สั้น & ตั้งเวลาหมดอายุ (M7 ค่าย)</span>
       <button onclick="closeModal('shareOptionsModal')">✕</button>
     </div>
     <div class="modal-body">
       <div class="success-box">
-        <b>✅ ระบบลิงก์อัตโนมัติเชื่อมต่อกับเว็บคุณเอง 100%:</b><br>
-        • ไม่ต้องใช้ GitHub Token หรือบัญชี GitHub อีกต่อไป<br>
-        • เมื่อกดบันทึก ระบบจะฝังโค้ดบีบอัดลงใน URL ของเว็บคุณเองทันที (<code>https://เว็บของคุณ/#share=...</code>) เปิดได้ทุกเครื่องบนโลกโดยไม่ต้องพึ่งเซิร์ฟเวอร์ภายนอก<br>
-        • <b>ตัวเลือกเสริม:</b> หากคุณมี API Endpoint บนเซิร์ฟเวอร์ของตัวเอง สามารถกรอก URL ด้านล่างเพื่อให้ระบบบันทึกและสร้างลิงก์สั้นบนเว็บคุณเองได้ทันที
+        <b>⚡ ระบบลิงก์สั้นอัจฉริยะ (Short Link Engine):</b><br>
+        • สร้างลิงก์สั้นรูปแบบ <code>https://เว็บของคุณ/#s=รหัสสั้น</code> กดคัดลอกง่าย ไม่ยาวเหยียดเหมือนเดิม<br>
+        • <b>ตั้งเวลาหมดอายุได้ 3 ระดับ:</b> <b>1 วัน</b>, <b>1 ปี</b>, และ <b>ถาวร</b> (เมื่อครบกำหนด ระบบจะล็อกไม่ให้เปิดหน้าเว็บอัตโนมัติ)<br>
+        • หากมีไฟล์ API/PHP บนเซิร์ฟเวอร์เว็บคุณเอง สามารถใส่ Endpoint ด้านล่างเพื่อให้ลิงก์สั้นเปิดข้ามเครื่องได้ 100% บนเซิร์ฟเวอร์ของคุณเองโดยไม่ง้อ GitHub
       </div>
       <div class="field-group">
         <label>URL เว็บไซต์หลักของคุณ (Base URL)</label>
-        <input type="url" id="customBaseUrlInput" class="input-box" placeholder="เช่น https://mywebsite.com/ หรือเว้นว่างเพื่อใช้ URL ปัจจุบันอัตโนมัติ" />
+        <input type="url" id="customBaseUrlInput" class="input-box" placeholder="เช่น https://m7camp.com/ หรือเว้นว่างเพื่อใช้ URL ปัจจุบันอัตโนมัติ" />
       </div>
       <div class="field-group">
-        <label>โหมดการสร้างลิงก์</label>
+        <label>โหมดสร้างลิงก์สั้น</label>
         <select id="linkEngineModeSelect" class="input-box">
-          <option value="self-hash">⚡ ลิงก์ฝังโค้ดในตัวบนเว็บคุณเอง (Self-Contained URL — เร็วสุด ไม่ง้อเซิร์ฟเวอร์)</option>
-          <option value="self-api">🔌 เชื่อมต่อ API / PHP ของเว็บคุณเอง (Custom Self-Hosted Endpoint)</option>
+          <option value="short-self">⚡ ลิงก์สั้นบนเว็บคุณเองอัตโนมัติ (#s=รหัส6หลัก — สั้นมาก คัดลอกง่าย)</option>
+          <option value="self-api">🔌 เชื่อมต่อ API / PHP ของเว็บคุณเอง (Custom Self-Hosted Shortener)</option>
+          <option value="embed-self">📦 ลิงก์ฝังโค้ดในตัว (#c=... — เปิดข้ามเครื่องโดยไม่ต้องใช้เซิร์ฟเวอร์)</option>
         </select>
       </div>
       <div class="field-group" id="customApiGroup" style="display:none;">
-        <label>Custom Save API URL บนเว็บของคุณ (POST JSON &rarr; คืนค่า {"url": "..."})</label>
-        <input type="url" id="customApiUrlInput" class="input-box" placeholder="https://mywebsite.com/api/save.php" />
+        <label>Custom Save/Load API URL บนเว็บของคุณ (POST บันทึก / GET ?id= เปิดดู)</label>
+        <input type="url" id="customApiUrlInput" class="input-box" placeholder="https://m7camp.com/api/link.php" />
       </div>
       <div style="display:flex; gap:8px;">
         <button class="btn-primary" style="flex:1; justify-content:center;" onclick="saveShareSettings()">💾 บันทึกการตั้งค่าลิงก์</button>
@@ -561,18 +574,19 @@ function safeRemoveItem(key) { try { localStorage.removeItem(key); } catch (e) {
 let currentFiles = {};
 let selectedPath = null;
 let currentProjectId = null;
-let currentProjectName = 'my-web-project';
+let currentShortSlug = null;
+let currentProjectName = 'm7-project';
 let isEditing = false;
 let inMemoryProjects = [];
 let lastLiveBlobUrl = null;
 
-const DB_NAME = 'ZipSandboxProV12DB';
+const DB_NAME = 'M7CampSandboxV13DB';
 const STORE_NAME = 'projects';
 const ACCOUNT_KEY = 'zipsandbox_user_account';
 const CUSTOM_BASE_KEY = 'zipsandbox_custom_base_url';
 const LINK_MODE_KEY = 'zipsandbox_link_engine_mode';
 const CUSTOM_API_KEY = 'zipsandbox_custom_api_url';
-const GUI_PREFS_KEY = 'zipsandbox_gui_prefs_v12';
+const GUI_PREFS_KEY = 'zipsandbox_gui_prefs_m7';
 
 function isNonHttpOrigin() { return window.location.protocol !== 'http:' && window.location.protocol !== 'https:'; }
 
@@ -582,7 +596,7 @@ const defaultGuiPrefs = {
   accent: 'indigo',
   radius: 10,
   fontSize: 13,
-  brandTitle: 'ZIP Sandbox'
+  brandTitle: 'M7 ค่าย'
 };
 
 function loadGuiPrefs() {
@@ -600,11 +614,10 @@ function applyGuiPrefs(prefs) {
   document.documentElement.style.setProperty('--radius-base', (prefs.radius || 10) + 'px');
   document.documentElement.style.setProperty('--editor-font-size', (prefs.fontSize || 13) + 'px');
 
-  const titleText = (prefs.brandTitle || 'ZIP Sandbox').trim() || 'ZIP Sandbox';
+  const titleText = (prefs.brandTitle || 'M7 ค่าย').trim() || 'M7 ค่าย';
   document.getElementById('brandTitle').textContent = titleText;
-  document.getElementById('brandLogo').textContent = titleText.charAt(0).toUpperCase();
+  document.getElementById('brandLogo').textContent = titleText.slice(0, 2).toUpperCase();
 
-  // Sync GUI modal controls
   document.querySelectorAll('#themePresetGrid .theme-card').forEach(function(el) {
     el.classList.toggle('active', el.dataset.val === prefs.theme);
   });
@@ -657,7 +670,7 @@ window.addEventListener('DOMContentLoaded', async function() {
   await refreshSavedCount();
 
   document.getElementById('customBaseUrlInput').value = safeGetItem(CUSTOM_BASE_KEY) || '';
-  const savedMode = safeGetItem(LINK_MODE_KEY) || 'self-hash';
+  const savedMode = safeGetItem(LINK_MODE_KEY) || 'short-self';
   document.getElementById('linkEngineModeSelect').value = savedMode;
   document.getElementById('customApiUrlInput').value = safeGetItem(CUSTOM_API_KEY) || '';
   document.getElementById('customApiGroup').style.display = savedMode === 'self-api' ? 'flex' : 'none';
@@ -668,7 +681,11 @@ window.addEventListener('DOMContentLoaded', async function() {
 
   const rawHash = window.location.hash || '';
   const cleanHash = rawHash.split('&')[0].split('?')[0];
-  if (cleanHash.startsWith('#share=')) {
+  if (cleanHash.startsWith('#s=')) {
+    await loadFromShortSlug(cleanHash.slice(3));
+  } else if (cleanHash.startsWith('#c=')) {
+    await loadFromCompressedHash(cleanHash.slice(3));
+  } else if (cleanHash.startsWith('#share=')) {
     await loadFromPublicShareHash(cleanHash.slice(7));
   } else if (cleanHash.startsWith('#project=')) {
     await loadFromLocalProject(cleanHash.slice(9));
@@ -680,7 +697,7 @@ function showLoading(show, text, errorMsg) {
   const spinner = document.getElementById('loadingSpinner');
   const errBox = document.getElementById('loadingErrorBox');
   const errMsgEl = document.getElementById('loadingErrorMsg');
-  document.getElementById('loadingText').textContent = text || 'กำลังโหลดหน้าเว็บ...';
+  document.getElementById('loadingText').textContent = text || 'กำลังเปิดหน้าเว็บ...';
   el.classList.toggle('active', !!show);
   if (errorMsg) {
     spinner.style.display = 'none';
@@ -722,7 +739,78 @@ function switchTab(tabName) {
   document.getElementById('pane-' + tabName).classList.add('active');
 }
 
-// Pure-JS URI-safe LZ compressor (Self-contained link engine without any external server/GitHub)
+// Generate compact 6-char Base62 short code
+function generateShortSlug() {
+  const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let slug = '';
+  const arr = new Uint8Array(6);
+  if (window.crypto && window.crypto.getRandomValues) {
+    window.crypto.getRandomValues(arr);
+    for (let i = 0; i < 6; i++) slug += chars[arr[i] % chars.length];
+  } else {
+    for (let i = 0; i < 6; i++) slug += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return slug;
+}
+
+// Expiry Calculator & Validator (1d = 1 Day, 1y = 1 Year, perm = Permanent)
+function computeExpiryTimestamp(mode) {
+  const now = Date.now();
+  if (mode === '1d') return now + (24 * 60 * 60 * 1000);
+  if (mode === '1y') return now + (365 * 24 * 60 * 60 * 1000);
+  return 0; // 0 = Permanent
+}
+
+function getExpiryLabel(mode) {
+  if (mode === '1d') return '⏳ 1 วัน';
+  if (mode === '1y') return '📅 1 ปี';
+  return '♾️ ถาวร';
+}
+
+function formatExpiryDate(ts) {
+  if (!ts || ts === 0) return 'ถาวร (ไม่มีวันหมดอายุ)';
+  return new Date(ts).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function isLinkExpired(expiresAt) {
+  if (!expiresAt || expiresAt === 0) return false;
+  return Date.now() > Number(expiresAt);
+}
+
+// Native Deflate-Raw + Base64URL Compression (Much shorter than LZ-string!)
+async function compressCompactPayload(str) {
+  const rawBytes = new TextEncoder().encode(str);
+  if ('CompressionStream' in window) {
+    try {
+      const cs = new CompressionStream('deflate-raw');
+      const writer = cs.writable.getWriter();
+      writer.write(rawBytes);
+      writer.close();
+      const compBuf = await new Response(cs.readable).arrayBuffer();
+      return 'z' + bufferToBase64Url(new Uint8Array(compBuf));
+    } catch (e) {}
+  }
+  return 'r' + bufferToBase64Url(rawBytes);
+}
+
+async function decompressCompactPayload(encoded) {
+  const clean = (encoded || '').trim();
+  if (!clean) throw new Error('ไม่พบข้อมูลลิงก์');
+  const flag = clean.charAt(0);
+  const body = clean.slice(1);
+  const bytes = base64UrlToBuffer(body);
+  if (flag === 'z' && 'DecompressionStream' in window) {
+    const ds = new DecompressionStream('deflate-raw');
+    const writer = ds.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    const outBuf = await new Response(ds.readable).arrayBuffer();
+    return new TextDecoder().decode(outBuf);
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+// Backward-compatible LZ decoder for legacy #share= links
 const LZUri = (function() {
   const keyStrUriSafe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";
   const baseReverseDic = {};
@@ -732,118 +820,6 @@ const LZUri = (function() {
       for (let i = 0; i < alphabet.length; i++) baseReverseDic[alphabet][alphabet.charAt(i)] = i;
     }
     return baseReverseDic[alphabet][character];
-  }
-  function _compress(uncompressed, bitsPerChar, getCharFromInt) {
-    if (uncompressed == null) return "";
-    let i, value, context_dictionary = {}, context_dictionaryToCreate = {},
-        context_c = "", context_wc = "", context_w = "", context_enlargeIn = 2,
-        context_dictSize = 3, context_numBits = 2, context_data = [], context_data_val = 0, context_data_position = 0;
-    for (let ii = 0; ii < uncompressed.length; ii += 1) {
-      context_c = uncompressed.charAt(ii);
-      if (!Object.prototype.hasOwnProperty.call(context_dictionary, context_c)) {
-        context_dictionary[context_c] = context_dictSize++;
-        context_dictionaryToCreate[context_c] = true;
-      }
-      context_wc = context_w + context_c;
-      if (Object.prototype.hasOwnProperty.call(context_dictionary, context_wc)) {
-        context_w = context_wc;
-      } else {
-        if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
-          if (context_w.charCodeAt(0) < 256) {
-            for (i = 0; i < context_numBits; i++) {
-              context_data_val = (context_data_val << 1);
-              if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-            }
-            value = context_w.charCodeAt(0);
-            for (i = 0; i < 8; i++) {
-              context_data_val = (context_data_val << 1) | (value & 1);
-              if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-              value = value >> 1;
-            }
-          } else {
-            value = 1;
-            for (i = 0; i < context_numBits; i++) {
-              context_data_val = (context_data_val << 1) | value;
-              if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-              value = 0;
-            }
-            value = context_w.charCodeAt(0);
-            for (i = 0; i < 16; i++) {
-              context_data_val = (context_data_val << 1) | (value & 1);
-              if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-              value = value >> 1;
-            }
-          }
-          context_enlargeIn--;
-          if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
-          delete context_dictionaryToCreate[context_w];
-        } else {
-          value = context_dictionary[context_w];
-          for (i = 0; i < context_numBits; i++) {
-            context_data_val = (context_data_val << 1) | (value & 1);
-            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-            value = value >> 1;
-          }
-        }
-        context_enlargeIn--;
-        if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
-        context_dictionary[context_wc] = context_dictSize++;
-        context_w = String(context_c);
-      }
-    }
-    if (context_w !== "") {
-      if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
-        if (context_w.charCodeAt(0) < 256) {
-          for (i = 0; i < context_numBits; i++) {
-            context_data_val = (context_data_val << 1);
-            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-          }
-          value = context_w.charCodeAt(0);
-          for (i = 0; i < 8; i++) {
-            context_data_val = (context_data_val << 1) | (value & 1);
-            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-            value = value >> 1;
-          }
-        } else {
-          value = 1;
-          for (i = 0; i < context_numBits; i++) {
-            context_data_val = (context_data_val << 1) | value;
-            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-            value = 0;
-          }
-          value = context_w.charCodeAt(0);
-          for (i = 0; i < 16; i++) {
-            context_data_val = (context_data_val << 1) | (value & 1);
-            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-            value = value >> 1;
-          }
-        }
-        context_enlargeIn--;
-        if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
-        delete context_dictionaryToCreate[context_w];
-      } else {
-        value = context_dictionary[context_w];
-        for (i = 0; i < context_numBits; i++) {
-          context_data_val = (context_data_val << 1) | (value & 1);
-          if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-          value = value >> 1;
-        }
-      }
-      context_enlargeIn--;
-      if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
-    }
-    value = 2;
-    for (i = 0; i < context_numBits; i++) {
-      context_data_val = (context_data_val << 1) | (value & 1);
-      if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; } else { context_data_position++; }
-      value = value >> 1;
-    }
-    while (true) {
-      context_data_val = (context_data_val << 1);
-      if (context_data_position == bitsPerChar - 1) { context_data.push(getCharFromInt(context_data_val)); break; }
-      else context_data_position++;
-    }
-    return context_data.join('');
   }
   function _decompress(length, resetValue, getNextValue) {
     let dictionary = [], next, enlargeIn = 4, dictSize = 4, numBits = 3, entry = "", result = [], i, w, bits, resb, maxpower, power, c,
@@ -913,54 +889,18 @@ const LZUri = (function() {
     }
   }
   return {
-    compressToEncodedURIComponent: function(input) {
-      if (input == null) return "";
-      return _compress(input, 6, function(a) { return keyStrUriSafe.charAt(a); });
-    },
     decompressFromEncodedURIComponent: function(input) {
-      if (input == null) return "";
-      if (input == "") return null;
+      if (!input) return null;
       input = input.replace(/ /g, "+");
       return _decompress(input.length, 32, function(index) { return getBaseValue(keyStrUriSafe, input.charAt(index)); });
     }
   };
 })();
 
-async function compressStringToBase64Url(str) {
-  return 'lz_' + LZUri.compressToEncodedURIComponent(str);
-}
-
-async function decompressBase64UrlToString(b64url) {
-  let cleaned = (b64url || '').replace(/\s+/g, '');
-  try { cleaned = decodeURIComponent(cleaned); } catch (e) {}
-  if (!cleaned) throw new Error('ไม่พบข้อมูลในลิงก์แชร์');
-  if (cleaned.startsWith('lz_')) {
-    const out = LZUri.decompressFromEncodedURIComponent(cleaned.slice(3));
-    if (!out) throw new Error('ลิงก์ถูกตัดทอนระหว่างส่งแชท กรุณากดคัดลอกลิงก์ใหม่อีกครั้ง');
-    return out;
-  }
-  if (cleaned.startsWith('raw_')) {
-    return new TextDecoder().decode(base64UrlToBuffer(cleaned.slice(4)));
-  }
-  const payloadPart = cleaned.startsWith('df_') ? cleaned.slice(3) : cleaned;
-  const bytes = base64UrlToBuffer(payloadPart);
-  if ('DecompressionStream' in window) {
-    const fmts = ['deflate-raw', 'deflate', 'gzip'];
-    for (let i = 0; i < fmts.length; i++) {
-      try {
-        const ds = new DecompressionStream(fmts[i]);
-        const writer = ds.writable.getWriter();
-        writer.write(bytes);
-        writer.close();
-        const buf = await new Response(ds.readable).arrayBuffer();
-        const txt = new TextDecoder().decode(buf);
-        if (txt && txt.trim().startsWith('{')) return txt;
-      } catch (e) {}
-    }
-  }
-  const fallbackTxt = new TextDecoder().decode(bytes);
-  if (fallbackTxt && fallbackTxt.trim().startsWith('{')) return fallbackTxt;
-  throw new Error('รูปแบบลิงก์ไม่ถูกต้อง กรุณาสร้างลิงก์ใหม่');
+function bufferToBase64Url(uint8) {
+  let bin = '';
+  for (let i = 0; i < uint8.length; i++) bin += String.fromCharCode(uint8[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 function base64UrlToBuffer(b64url) {
@@ -973,11 +913,12 @@ function base64UrlToBuffer(b64url) {
 }
 
 async function createStarterProject() {
-  currentProjectName = 'my-web-project';
+  currentProjectName = 'm7-project';
   currentProjectId = 'proj-' + Date.now();
+  currentShortSlug = generateShortSlug();
   currentFiles = {
     'index.html': {
-      text: '<!DOCTYPE html>\n<html lang="th">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <title>หน้าเว็บของฉัน</title>\n  <link rel="stylesheet" href="style.css" />\n</head>\n<body>\n  <div class="card">\n    <h1>รันบนเว็บคุณเองเต็มระบบ 🚀</h1>\n    <p>สร้างลิงก์ตรงเข้าเว็บคุณทันทีโดยไม่ต้องเชื่อม GitHub</p>\n    <button id="testBtn">ทดสอบการทำงาน</button>\n    <div id="out"></div>\n  </div>\n  <script src="app.js"></' + 'script>\n</body>\n</html>',
+      text: '<!DOCTYPE html>\n<html lang="th">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <title>M7 ค่าย — หน้าเว็บตัวอย่าง</title>\n  <link rel="stylesheet" href="style.css" />\n</head>\n<body>\n  <div class="card">\n    <h1>M7 ค่าย พร้อมรัน 🚀</h1>\n    <p>สร้างลิงก์สั้นบนเว็บคุณเอง พร้อมตั้งเวลาหมดอายุได้ทันที</p>\n    <button id="testBtn">ทดสอบการทำงาน</button>\n    <div id="out"></div>\n  </div>\n  <script src="app.js"></' + 'script>\n</body>\n</html>',
       mime: 'text/html',
       isBinary: false
     },
@@ -987,7 +928,7 @@ async function createStarterProject() {
       isBinary: false
     },
     'app.js': {
-      text: 'let n = 0;\ndocument.getElementById("testBtn").addEventListener("click", function() { n++; document.getElementById("out").textContent = "ทำงานสำเร็จ ครั้งที่ " + n; });',
+      text: 'let n = 0;\ndocument.getElementById("testBtn").addEventListener("click", function() { n++; document.getElementById("out").textContent = "M7 ค่าย ทำงานสำเร็จ ครั้งที่ " + n; });',
       mime: 'application/javascript',
       isBinary: false
     }
@@ -1004,9 +945,10 @@ dropZone.addEventListener('dragover', function(e) { e.preventDefault(); });
 dropZone.addEventListener('drop', async function(e) { e.preventDefault(); if (e.dataTransfer.files.length) await processUploadedFile(e.dataTransfer.files[0]); });
 
 async function processUploadedFile(file) {
-  showToast('⏳ กำลังแตกไฟล์และสร้างลิงก์บนเว็บคุณเอง...');
-  currentProjectName = file.name.replace(/\.[^/.]+$/, '') || 'web-project';
+  showToast('⏳ กำลังแตกไฟล์และสร้างลิงก์สั้น...');
+  currentProjectName = file.name.replace(/\.[^/.]+$/, '') || 'm7-web';
   currentProjectId = 'proj-' + Date.now();
+  currentShortSlug = generateShortSlug();
   currentFiles = {};
   try {
     if (file.name.toLowerCase().endsWith('.zip')) {
@@ -1416,8 +1358,8 @@ function openInNewTab() {
 function getCreatorMeta() {
   const acc = getUserAccount();
   return {
-    email: acc && acc.email ? acc.email : 'self@localweb',
-    name: acc && acc.name ? acc.name : 'WebOwner',
+    email: acc && acc.email ? acc.email : 'owner@m7camp',
+    name: acc && acc.name ? acc.name : 'M7 ค่าย',
     syncedAt: new Date().toISOString()
   };
 }
@@ -1429,32 +1371,46 @@ function getEffectiveBaseUrl() {
   return window.location.href.split('#')[0];
 }
 
-// Self-Hosted Link Generator: Zero GitHub dependency, generates direct links on your own website
+async function onExpiryChanged() {
+  if (Object.keys(currentFiles).length > 0) {
+    await saveAndGeneratePublicLink(false);
+  }
+}
+
+// Short Link + Expiry Engine (1 Day / 1 Year / Permanent) — Zero GitHub
 async function saveAndGeneratePublicLink(silent) {
   if (Object.keys(currentFiles).length === 0) return;
   if (!currentProjectId) currentProjectId = 'proj-' + Date.now();
+  if (!currentShortSlug) currentShortSlug = generateShortSlug();
+
   const updateBtn = document.getElementById('updateLinkBtn');
   const urlInput = document.getElementById('shareUrlInput');
   const modeTag = document.getElementById('linkModeTag');
+  const expiryMode = document.getElementById('linkExpirySelect').value || 'perm';
+  const expiresAt = computeExpiryTimestamp(expiryMode);
+
   updateBtn.disabled = true;
-  urlInput.value = '⏳ กำลังสร้างลิงก์บนเว็บของคุณเอง...';
+  urlInput.value = '⏳ กำลังสร้างลิงก์สั้น...';
 
   const baseUrl = getEffectiveBaseUrl();
-  const engineMode = safeGetItem(LINK_MODE_KEY) || 'self-hash';
+  const engineMode = safeGetItem(LINK_MODE_KEY) || 'short-self';
   const customApiUrl = (safeGetItem(CUSTOM_API_KEY) || '').trim();
   let shareUrl = '';
 
-  // Option 1: Custom Self-Hosted API Endpoint (if user configured their own server API)
+  // 1. Custom Self-Hosted Server API (if user configured their own server endpoint)
   if (engineMode === 'self-api' && customApiUrl && customApiUrl.startsWith('http')) {
     try {
       const res = await fetch(customApiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          slug: currentShortSlug,
           id: currentProjectId,
           name: currentProjectName,
           files: currentFiles,
           html: buildBundledHtml(currentFiles),
+          expiryMode: expiryMode,
+          expiresAt: expiresAt,
           owner: getCreatorMeta()
         })
       });
@@ -1463,38 +1419,42 @@ async function saveAndGeneratePublicLink(silent) {
         if (data && data.url) {
           shareUrl = data.url;
           modeTag.className = 'link-mode-tag tag-cloud';
-          modeTag.textContent = '🔌 ลิงก์จากเซิร์ฟเวอร์เว็บคุณเอง (Custom API)';
+          modeTag.textContent = '⚡ ลิงก์สั้นเว็บคุณ (' + getExpiryLabel(expiryMode) + ')';
         }
       }
     } catch (e) {}
   }
 
-  // Option 2 (Default): Self-Contained Direct Web Link (Directly uses your website's own URL, zero GitHub, zero third-party cloud)
-  if (!shareUrl) {
-    const payloadJson = JSON.stringify({
+  // 2. Embed-Self mode (Compact Deflate-Raw hash when user wants portable cross-device URL without backend)
+  if (!shareUrl && engineMode === 'embed-self') {
+    const compactPayload = JSON.stringify({
       n: currentProjectName,
       f: currentFiles,
-      owner: getCreatorMeta()
+      e: expiresAt,
+      m: expiryMode,
+      o: getCreatorMeta().name
     });
-    const compressed = await compressStringToBase64Url(payloadJson);
-    const candidateUrl = baseUrl + '#share=' + compressed;
+    const compressed = await compressCompactPayload(compactPayload);
+    shareUrl = baseUrl + '#c=' + compressed;
+    modeTag.className = 'link-mode-tag tag-public';
+    modeTag.textContent = '📦 ลิงก์ฝังโค้ดบีบอัด (' + getExpiryLabel(expiryMode) + ')';
+  }
 
-    if (candidateUrl.length <= 500000) {
-      shareUrl = candidateUrl;
-      modeTag.className = 'link-mode-tag tag-public';
-      modeTag.textContent = '🌐 ลิงก์เว็บคุณเอง (ไม่ง้อ GitHub • เปิดได้ทุกเครื่อง)';
-    } else {
-      shareUrl = baseUrl + '#project=' + currentProjectId;
-      modeTag.className = 'link-mode-tag tag-temp';
-      modeTag.textContent = '💾 ลิงก์โปรเจกต์ในเว็บคุณ (ไฟล์ขนาดใหญ่)';
-    }
+  // 3. Default: Ultra-Short Link (#s=xxxxxx) stored directly on your website's DB
+  if (!shareUrl) {
+    shareUrl = baseUrl + '#s=' + currentShortSlug;
+    modeTag.className = 'link-mode-tag tag-public';
+    modeTag.textContent = '⚡ ลิงก์สั้น (' + getExpiryLabel(expiryMode) + ')';
   }
 
   const record = {
     id: currentProjectId,
+    slug: currentShortSlug,
     name: currentProjectName,
     files: currentFiles,
     shareUrl: shareUrl,
+    expiryMode: expiryMode,
+    expiresAt: expiresAt,
     updatedAt: new Date().toISOString()
   };
   await saveProjectToDB(record);
@@ -1503,7 +1463,6 @@ async function saveAndGeneratePublicLink(silent) {
   urlInput.value = shareUrl;
   updateBtn.disabled = false;
 
-  // Automatically update browser URL so copying address bar works immediately
   try {
     const hashPart = shareUrl.includes('#') ? shareUrl.slice(shareUrl.indexOf('#')) : '';
     if (hashPart && window.location.protocol.startsWith('http')) {
@@ -1512,11 +1471,7 @@ async function saveAndGeneratePublicLink(silent) {
   } catch (e) {}
 
   if (!silent) {
-    if (!shareUrl.startsWith('http')) {
-      showToast('⚠️ ตั้งค่า URL เว็บคุณในปุ่ม "⚙️ ระบบลิงก์" เพื่อให้ได้ลิงก์ https://');
-    } else {
-      showToast('✅ บันทึกและสร้างลิงก์บนเว็บคุณเองเรียบร้อย!');
-    }
+    showToast('✅ สร้างลิงก์สั้นสำเร็จ (' + getExpiryLabel(expiryMode) + ')!');
   }
 }
 
@@ -1524,7 +1479,7 @@ function copyShareUrl() {
   const inp = document.getElementById('shareUrlInput');
   if (!inp.value || inp.value.startsWith('⏳')) return;
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(inp.value).then(function() { showToast('📋 คัดลอกลิงก์เว็บของคุณแล้ว!'); }).catch(function() { inp.select(); document.execCommand('copy'); showToast('📋 คัดลอกลิงก์แล้ว!'); });
+    navigator.clipboard.writeText(inp.value).then(function() { showToast('📋 คัดลอกลิงก์สั้นเรียบร้อย!'); }).catch(function() { inp.select(); document.execCommand('copy'); showToast('📋 คัดลอกลิงก์แล้ว!'); });
   } else {
     inp.select(); document.execCommand('copy'); showToast('📋 คัดลอกลิงก์แล้ว!');
   }
@@ -1534,40 +1489,103 @@ async function shareViaSystem() {
   const url = document.getElementById('shareUrlInput').value;
   if (!url || url.startsWith('⏳')) return showToast('กรุณารอสร้างลิงก์ก่อน');
   if (navigator.share) {
-    try { await navigator.share({ title: currentProjectName, url: url }); return; } catch (e) {}
+    try { await navigator.share({ title: currentProjectName + ' - M7 ค่าย', url: url }); return; } catch (e) {}
   }
   copyShareUrl();
 }
 
 function applyLoadedOwnerInfo(data) {
-  if (data && data.owner && data.owner.email) {
-    window._sharedOwnerInfo = data.owner;
-    document.title = (data.n || 'Live Web') + ' • ' + data.owner.name;
-  } else {
-    document.title = data.n || 'Live Web';
+  const titleName = data.n || 'M7 ค่าย';
+  document.title = titleName + ' • M7 ค่าย';
+}
+
+// Load by Short Slug (#s=xxxxxx)
+async function loadFromShortSlug(slug) {
+  showLoading(true, '⚡ กำลังเปิดลิงก์สั้น M7 ค่าย...');
+  try {
+    const customApiUrl = (safeGetItem(CUSTOM_API_KEY) || '').trim();
+    let record = await getProjectBySlug(slug);
+
+    // If not in local DB and Custom API is configured, fetch from user's server API
+    if (!record && customApiUrl && customApiUrl.startsWith('http')) {
+      const sep = customApiUrl.includes('?') ? '&' : '?';
+      const res = await fetch(customApiUrl + sep + 's=' + encodeURIComponent(slug));
+      if (res.ok) record = await res.json();
+    }
+
+    if (!record || !record.files) {
+      throw new Error('ไม่พบข้อมูลลิงก์สั้นรหัส "' + slug + '" (หากเปิดข้ามเครื่อง กรุณาเชื่อมต่อ Custom API บนเว็บของคุณ หรือใช้โหมดลิงก์ฝังโค้ดบีบอัด)');
+    }
+
+    if (isLinkExpired(record.expiresAt)) {
+      throw new Error('⏰ ลิงก์นี้หมดอายุการใช้งานแล้ว (ครบกำหนด ' + formatExpiryDate(record.expiresAt) + ')');
+    }
+
+    currentProjectId = record.id;
+    currentShortSlug = record.slug || slug;
+    currentProjectName = record.name || 'm7-web';
+    currentFiles = record.files;
+    document.title = currentProjectName + ' • M7 ค่าย';
+    document.body.classList.add('shared-mode');
+    runActiveFileNow();
+    showLoading(false);
+  } catch (e) {
+    showLoading(true, '', '❌ ' + e.message);
   }
 }
 
-async function loadFromPublicShareHash(encoded) {
-  showLoading(true, '🌐 กำลังเปิดหน้าเว็บของคุณ...');
+// Load by Compact Deflate-Raw Hash (#c=...)
+async function loadFromCompressedHash(encoded) {
+  showLoading(true, '🌐 กำลังเปิดหน้าเว็บ M7 ค่าย...');
   try {
-    const jsonStr = await decompressBase64UrlToString(encoded);
+    const jsonStr = await decompressCompactPayload(encoded);
     const data = JSON.parse(jsonStr);
-    if (!data || typeof data !== 'object' || !data.f) throw new Error('โครงสร้างข้อมูลในลิงก์ไม่ถูกต้อง');
-    currentProjectName = data.n || 'shared-web';
+    if (!data || !data.f) throw new Error('ข้อมูลลิงก์ไม่ถูกต้อง');
+    if (isLinkExpired(data.e)) {
+      throw new Error('⏰ ลิงก์นี้หมดอายุการใช้งานแล้ว (ครบกำหนด ' + formatExpiryDate(data.e) + ')');
+    }
+    currentProjectName = data.n || 'm7-web';
     currentFiles = data.f || {};
     applyLoadedOwnerInfo(data);
     document.body.classList.add('shared-mode');
     runActiveFileNow();
     showLoading(false);
   } catch (e) {
-    showLoading(true, '', '❌ ลิงก์ไม่ถูกต้องหรือข้อมูลเสียหาย (' + e.message + ')');
+    showLoading(true, '', '❌ ' + e.message);
+  }
+}
+
+// Legacy #share= support
+async function loadFromPublicShareHash(encoded) {
+  showLoading(true, '🌐 กำลังเปิดหน้าเว็บ...');
+  try {
+    let cleaned = (encoded || '').replace(/\s+/g, '');
+    if (cleaned.startsWith('lz_')) {
+      const jsonStr = LZUri.decompressFromEncodedURIComponent(cleaned.slice(3));
+      const data = JSON.parse(jsonStr);
+      if (!data || !data.f) throw new Error('ข้อมูลลิงก์ไม่ถูกต้อง');
+      if (isLinkExpired(data.e)) throw new Error('⏰ ลิงก์นี้หมดอายุการใช้งานแล้ว');
+      currentProjectName = data.n || 'm7-web';
+      currentFiles = data.f || {};
+      applyLoadedOwnerInfo(data);
+      document.body.classList.add('shared-mode');
+      runActiveFileNow();
+      showLoading(false);
+    } else {
+      throw new Error('รูปแบบลิงก์เก่าไม่รองรับ');
+    }
+  } catch (e) {
+    showLoading(true, '', '❌ ' + e.message);
   }
 }
 
 async function loadFromLocalProject(projId) {
   const record = await getProjectFromDB(projId);
-  if (!record) { showLoading(true, '', '⚠️ ไม่พบข้อมูลโปรเจกต์นี้ในเบราว์เซอร์'); return; }
+  if (!record) { showLoading(true, '', '⚠️ ไม่พบข้อมูลโปรเจกต์นี้'); return; }
+  if (isLinkExpired(record.expiresAt)) {
+    showLoading(true, '', '⏰ ลิงก์นี้หมดอายุการใช้งานแล้ว (ครบกำหนด ' + formatExpiryDate(record.expiresAt) + ')');
+    return;
+  }
   currentProjectId = record.id; currentProjectName = record.name; currentFiles = record.files;
   document.body.classList.add('shared-mode');
   runActiveFileNow();
@@ -1588,7 +1606,7 @@ function saveShareSettings() {
   if (apiVal) safeSetItem(CUSTOM_API_KEY, apiVal); else safeRemoveItem(CUSTOM_API_KEY);
 
   closeModal('shareOptionsModal');
-  showToast('✅ บันทึกการตั้งค่าระบบลิงก์เรียบร้อย!');
+  showToast('✅ บันทึกการตั้งค่าระบบลิงก์สั้นเรียบร้อย!');
   if (Object.keys(currentFiles).length > 0) saveAndGeneratePublicLink(false);
 }
 
@@ -1597,7 +1615,7 @@ function clearShareSettings() {
   safeRemoveItem(LINK_MODE_KEY);
   safeRemoveItem(CUSTOM_API_KEY);
   document.getElementById('customBaseUrlInput').value = '';
-  document.getElementById('linkEngineModeSelect').value = 'self-hash';
+  document.getElementById('linkEngineModeSelect').value = 'short-self';
   document.getElementById('customApiUrlInput').value = '';
   document.getElementById('customApiGroup').style.display = 'none';
   showToast('ล้างค่าการตั้งค่าลิงก์แล้ว');
@@ -1618,6 +1636,7 @@ async function getAllProjectsFromDB() {
 }
 
 async function getProjectFromDB(id) { const all = await getAllProjectsFromDB(); return all.find(function(p) { return p.id === id; }); }
+async function getProjectBySlug(slug) { const all = await getAllProjectsFromDB(); return all.find(function(p) { return p.slug === slug; }); }
 
 async function deleteProjectById(id) {
   inMemoryProjects = inMemoryProjects.filter(function(p) { return p.id !== id; });
@@ -1634,20 +1653,30 @@ async function renderSavedList() {
   if (all.length === 0) { container.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px;">ยังไม่มีโปรเจกต์ที่บันทึกไว้</p>'; return; }
   container.innerHTML = '';
   all.sort(function(a, b) { return new Date(b.updatedAt) - new Date(a.updatedAt); }).forEach(function(p) {
+    const expired = isLinkExpired(p.expiresAt);
+    const expBadge = expired
+      ? '<span style="color:#f87171;font-weight:700;">❌ หมดอายุแล้ว</span>'
+      : '<span style="color:#34d399;">' + getExpiryLabel(p.expiryMode || 'perm') + '</span>';
     const card = document.createElement('div');
     card.className = 'saved-card';
-    card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:14px;">📦 ' + escapeHtml(p.name) + '</strong><span style="font-size:11px;color:var(--text-muted);">' + Object.keys(p.files).length + ' ไฟล์</span></div><input type="text" class="input-box" style="font-size:11px;padding:6px 8px;" value="' + escapeHtml(p.shareUrl) + '" readonly /><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn-primary" style="flex:1;justify-content:center;" onclick="loadSavedIntoEditor(\'' + p.id + '\')">✏️ เปิดแก้ไข</button><button onclick="copySavedUrl(\'' + escapeHtml(p.shareUrl) + '\')">📋 คัดลอกลิงก์</button><button class="btn-danger" onclick="deleteProjectById(\'' + p.id + '\')">🗑️ ลบ</button></div>';
+    card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><strong style="font-size:14px;">📦 ' + escapeHtml(p.name) + '</strong><span style="font-size:11px;">' + expBadge + ' • ' + Object.keys(p.files).length + ' ไฟล์</span></div><input type="text" class="input-box" style="font-size:11px;padding:6px 8px;color:#38bdf8;" value="' + escapeHtml(p.shareUrl) + '" readonly /><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn-primary" style="flex:1;justify-content:center;" onclick="loadSavedIntoEditor(\'' + p.id + '\')">✏️ เปิดแก้ไข</button><button onclick="copySavedUrl(\'' + escapeHtml(p.shareUrl) + '\')">📋 คัดลอกลิงก์</button><button class="btn-danger" onclick="deleteProjectById(\'' + p.id + '\')">🗑️ ลบ</button></div>';
     container.appendChild(card);
   });
 }
 
-function copySavedUrl(url) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function() { showToast('📋 คัดลอกลิงก์แล้ว!'); }); }
+function copySavedUrl(url) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function() { showToast('📋 คัดลอกลิงก์สั้นแล้ว!'); }); }
 
 async function loadSavedIntoEditor(id) {
   const p = await getProjectFromDB(id);
   if (!p) return;
-  currentProjectId = p.id; currentProjectName = p.name; currentFiles = p.files;
-  closeModal('savedModal'); activateWorkspace(); document.getElementById('shareUrlInput').value = p.shareUrl;
+  currentProjectId = p.id;
+  currentShortSlug = p.slug || generateShortSlug();
+  currentProjectName = p.name;
+  currentFiles = p.files;
+  document.getElementById('linkExpirySelect').value = p.expiryMode || 'perm';
+  closeModal('savedModal');
+  activateWorkspace();
+  document.getElementById('shareUrlInput').value = p.shareUrl;
   try { const hashPart = p.shareUrl.includes('#') ? p.shareUrl.slice(p.shareUrl.indexOf('#')) : ''; if (hashPart && window.location.protocol.startsWith('http')) history.replaceState(null, '', hashPart); } catch (e) {}
 }
 
@@ -1659,7 +1688,7 @@ function renderAccountModal() {
   const body = document.getElementById('accountModalBody');
   const acc = getUserAccount();
   if (!acc) {
-    body.innerHTML = '<div class="info-box">สมัครสมาชิกด้วยอีเมลเพื่อผูกโปรเจกต์ทั้งหมดเข้ากับบัญชีของคุณ ส่งลิงก์สำรองเข้าอีเมลได้ในคลิกเดียว</div><div class="field-group"><label>ชื่อผู้ใช้งาน</label><input type="text" id="regName" class="input-box" placeholder="เช่น AdminM7" /></div><div class="field-group"><label>อีเมลของคุณ</label><input type="email" id="regEmail" class="input-box" placeholder="example@gmail.com" /></div><div class="field-group"><label>รหัสผ่าน (อย่างน้อย 4 ตัวอักษร)</label><input type="password" id="regPass" class="input-box" /></div><button class="btn-primary" style="justify-content:center;padding:10px;font-size:13px;" onclick="registerEmailAccount()">✨ สมัครสมาชิก & ผูกอีเมลทันที</button><div style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;text-align:center;"><button style="width:100%;justify-content:center;" onclick="triggerBackupRestore()">📥 กู้คืนบัญชีและโปรเจกต์จากไฟล์สำรอง</button></div>';
+    body.innerHTML = '<div class="info-box">สมัครสมาชิกด้วยอีเมลเพื่อผูกโปรเจกต์ทั้งหมดเข้ากับบัญชี M7 ค่าย ของคุณ</div><div class="field-group"><label>ชื่อผู้ใช้งาน</label><input type="text" id="regName" class="input-box" placeholder="เช่น M7Admin" /></div><div class="field-group"><label>อีเมลของคุณ</label><input type="email" id="regEmail" class="input-box" placeholder="example@gmail.com" /></div><div class="field-group"><label>รหัสผ่าน (อย่างน้อย 4 ตัวอักษร)</label><input type="password" id="regPass" class="input-box" /></div><button class="btn-primary" style="justify-content:center;padding:10px;font-size:13px;" onclick="registerEmailAccount()">✨ สมัครสมาชิก & ผูกอีเมลทันที</button><div style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;text-align:center;"><button style="width:100%;justify-content:center;" onclick="triggerBackupRestore()">📥 กู้คืนบัญชีและโปรเจกต์จากไฟล์สำรอง</button></div>';
   } else {
     body.innerHTML = '<div style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);border-radius:12px;padding:14px;"><div style="font-size:11px;color:#34d399;font-weight:700;margin-bottom:4px;">● สถานะบัญชี: ยืนยันอีเมลแล้ว</div><div style="font-size:16px;font-weight:700;">' + escapeHtml(acc.name) + '</div><div style="font-size:13px;color:#cbd5e1;">📧 ' + escapeHtml(acc.email) + '</div><div style="font-size:11px;color:#94a3b8;margin-top:6px;">ซิงก์ข้อมูลล่าสุด: ' + escapeHtml(acc.lastSync || acc.createdAt) + '</div></div><button class="btn-primary" style="justify-content:center;padding:10px;" onclick="sendSummaryToEmail()">📨 ส่งลิงก์และโปรเจกต์ทั้งหมดเข้าอีเมลนี้</button><button class="btn-success" style="justify-content:center;padding:10px;" onclick="exportFullBackupFile()">💾 ดาวน์โหลดไฟล์สำรอง (.json)</button><button style="justify-content:center;padding:10px;" onclick="triggerBackupRestore()">📥 นำเข้าไฟล์สำรอง (.json)</button><button class="btn-danger" style="justify-content:center;margin-top:6px;" onclick="logoutEmailAccount()">ออกจากระบบบัญชีนี้</button>';
   }
@@ -1680,16 +1709,16 @@ function logoutEmailAccount() { if (!confirm('ต้องการออกจ�
 async function sendSummaryToEmail() {
   const acc = getUserAccount(); if (!acc) return;
   const projects = await getAllProjectsFromDB();
-  let bodyText = 'สวัสดีคุณ ' + acc.name + '\nสรุปรายการโปรเจกต์และลิงก์แชร์:\n\n';
+  let bodyText = 'สวัสดีคุณ ' + acc.name + '\nสรุปรายการโปรเจกต์และลิงก์แชร์ M7 ค่าย:\n\n';
   if (projects.length === 0) bodyText += '- ยังไม่มีโปรเจกต์ที่บันทึกไว้ -\n';
-  else projects.forEach(function(p, idx) { bodyText += (idx + 1) + '. ' + p.name + '\n' + p.shareUrl + '\n\n'; });
-  window.location.href = 'mailto:' + encodeURIComponent(acc.email) + '?subject=' + encodeURIComponent('สำรองข้อมูลและลิงก์เว็บ - ZIP Sandbox') + '&body=' + encodeURIComponent(bodyText);
+  else projects.forEach(function(p, idx) { bodyText += (idx + 1) + '. ' + p.name + ' (' + getExpiryLabel(p.expiryMode || 'perm') + ')\n' + p.shareUrl + '\n\n'; });
+  window.location.href = 'mailto:' + encodeURIComponent(acc.email) + '?subject=' + encodeURIComponent('สำรองข้อมูลและลิงก์เว็บ - M7 ค่าย') + '&body=' + encodeURIComponent(bodyText);
 }
 
 async function exportFullBackupFile() {
   const acc = getUserAccount(); const projects = await getAllProjectsFromDB();
   const blob = new Blob([JSON.stringify({ account: acc, projects: projects, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'zipsandbox-backup-' + (acc ? acc.name : 'user') + '.json'; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'm7camp-backup-' + (acc ? acc.name : 'user') + '.json'; a.click();
   showToast('💾 ดาวน์โหลดไฟล์สำรองเรียบร้อย!');
 }
 
