@@ -780,19 +780,14 @@ function isLinkExpired(expiresAt) {
   return Date.now() > Number(expiresAt);
 }
 
-// Native Deflate-Raw + Base64URL Compression
+// Universal Pure-JS Compression (100% compatible with iOS Safari, LINE, Facebook, Android, Chrome)
 async function compressCompactPayload(str) {
+  try {
+    if (typeof LZUri !== 'undefined' && LZUri.compressToEncodedURIComponent) {
+      return 'l' + LZUri.compressToEncodedURIComponent(str);
+    }
+  } catch (e) {}
   const rawBytes = new TextEncoder().encode(str);
-  if ('CompressionStream' in window) {
-    try {
-      const cs = new CompressionStream('deflate-raw');
-      const writer = cs.writable.getWriter();
-      writer.write(rawBytes);
-      writer.close();
-      const compBuf = await new Response(cs.readable).arrayBuffer();
-      return 'z' + bufferToBase64Url(new Uint8Array(compBuf));
-    } catch (e) {}
-  }
   return 'r' + bufferToBase64Url(rawBytes);
 }
 
@@ -801,46 +796,228 @@ async function decompressCompactPayload(encoded) {
   if (!clean) throw new Error('ไม่พบข้อมูลลิงก์');
   const flag = clean.charAt(0);
   const body = clean.slice(1);
-  const bytes = base64UrlToBuffer(body);
-  if (flag === 'z' && 'DecompressionStream' in window) {
-    const ds = new DecompressionStream('deflate-raw');
-    const writer = ds.writable.getWriter();
-    writer.write(bytes);
-    writer.close();
-    const outBuf = await new Response(ds.readable).arrayBuffer();
-    return new TextDecoder().decode(outBuf);
+  if (flag === 'l') {
+    const out = LZUri.decompressFromEncodedURIComponent(body);
+    if (out === null || out === undefined) throw new Error('ไม่สามารถถอดรหัสข้อมูลลิงก์ได้');
+    return out;
   }
+  if (flag === 'z') {
+    const bytes = base64UrlToBuffer(body);
+    if ('DecompressionStream' in window) {
+      try {
+        const ds = new DecompressionStream('deflate-raw');
+        const writer = ds.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        const outBuf = await new Response(ds.readable).arrayBuffer();
+        return new TextDecoder().decode(outBuf);
+      } catch (e) {}
+    }
+    return pureJsInflateRaw(bytes);
+  }
+  const bytes = base64UrlToBuffer(body);
   return new TextDecoder().decode(bytes);
 }
 
+// Pure-JS RFC 1951 Inflate-Raw fallback for Safari / WebViews when opening old 'z' links or ZIP files
+function pureJsInflateRaw(src) {
+  let pos = 0, bitBuf = 0, bitCnt = 0;
+  function readBits(n) {
+    while (bitCnt < n) {
+      if (pos >= src.length) throw new Error('ข้อมูลบีบอัดไม่สมบูรณ์');
+      bitBuf |= src[pos++] << bitCnt;
+      bitCnt += 8;
+    }
+    const val = bitBuf & ((1 << n) - 1);
+    bitBuf >>>= n;
+    bitCnt -= n;
+    return val;
+  }
+  function buildHuff(lengths) {
+    const maxLen = Math.max.apply(null, lengths);
+    const counts = new Uint16Array(maxLen + 1);
+    for (let i = 0; i < lengths.length; i++) if (lengths[i]) counts[lengths[i]]++;
+    const nextCode = new Uint16Array(maxLen + 1);
+    let code = 0;
+    for (let b = 1; b <= maxLen; b++) { code = (code + counts[b - 1]) << 1; nextCode[b] = code; }
+    const table = {};
+    for (let sym = 0; sym < lengths.length; sym++) {
+      const len = lengths[sym];
+      if (len) {
+        let rev = 0, c = nextCode[len]++;
+        for (let j = 0; j < len; j++) { rev = (rev << 1) | (c & 1); c >>>= 1; }
+        table[(len << 16) | rev] = sym;
+      }
+    }
+    return { table: table, maxLen: maxLen };
+  }
+  function decodeSym(huff) {
+    let code = 0;
+    for (let len = 1; len <= huff.maxLen; len++) {
+      code |= readBits(1) << (len - 1);
+      const key = (len << 16) | code;
+      if (huff.table[key] !== undefined) return huff.table[key];
+    }
+    throw new Error('Huffman code error');
+  }
+  const lenBase = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  const lenExtra = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const distBase = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  const distExtra = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  const clOrder = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  const out = [];
+  let bfinal = 0;
+  while (!bfinal) {
+    bfinal = readBits(1);
+    const btype = readBits(2);
+    if (btype === 0) {
+      bitBuf = 0; bitCnt = 0;
+      const len = src[pos] | (src[pos + 1] << 8);
+      pos += 4;
+      for (let i = 0; i < len; i++) out.push(src[pos++]);
+    } else {
+      let litHuff, distHuff;
+      if (btype === 1) {
+        const ll = new Uint8Array(288);
+        for (let i = 0; i <= 143; i++) ll[i] = 8;
+        for (let i = 144; i <= 255; i++) ll[i] = 9;
+        for (let i = 256; i <= 279; i++) ll[i] = 7;
+        for (let i = 280; i <= 287; i++) ll[i] = 8;
+        const dl = new Uint8Array(32).fill(5);
+        litHuff = buildHuff(ll); distHuff = buildHuff(dl);
+      } else {
+        const hlit = readBits(5) + 257, hdist = readBits(5) + 1, hclen = readBits(4) + 4;
+        const clLens = new Uint8Array(19);
+        for (let i = 0; i < hclen; i++) clLens[clOrder[i]] = readBits(3);
+        const clHuff = buildHuff(clLens);
+        const allLens = new Uint8Array(hlit + hdist);
+        let idx = 0;
+        while (idx < allLens.length) {
+          const sym = decodeSym(clHuff);
+          if (sym < 16) allLens[idx++] = sym;
+          else if (sym === 16) { const rep = readBits(2) + 3, prev = allLens[idx - 1]; for (let r = 0; r < rep; r++) allLens[idx++] = prev; }
+          else if (sym === 17) { const rep = readBits(3) + 3; for (let r = 0; r < rep; r++) allLens[idx++] = 0; }
+          else { const rep = readBits(7) + 11; for (let r = 0; r < rep; r++) allLens[idx++] = 0; }
+        }
+        litHuff = buildHuff(allLens.slice(0, hlit));
+        distHuff = buildHuff(allLens.slice(hlit));
+      }
+      while (true) {
+        const sym = decodeSym(litHuff);
+        if (sym === 256) break;
+        if (sym < 256) out.push(sym);
+        else {
+          const lIdx = sym - 257;
+          const length = lenBase[lIdx] + readBits(lenExtra[lIdx]);
+          const dIdx = decodeSym(distHuff);
+          const dist = distBase[dIdx] + readBits(distExtra[dIdx]);
+          for (let i = 0; i < length; i++) out.push(out[out.length - dist]);
+        }
+      }
+    }
+  }
+  return new TextDecoder().decode(new Uint8Array(out));
+}
+function pureJsInflateRawBytes(src) {
+  const str = pureJsInflateRaw(src);
+  // If binary data is needed, decode raw bytes directly:
+  let pos = 0, bitBuf = 0, bitCnt = 0;
+  function readBits(n) {
+    while (bitCnt < n) { bitBuf |= src[pos++] << bitCnt; bitCnt += 8; }
+    const val = bitBuf & ((1 << n) - 1); bitBuf >>>= n; bitCnt -= n; return val;
+  }
+  function buildHuff(lengths) {
+    const maxLen = Math.max.apply(null, lengths);
+    const counts = new Uint16Array(maxLen + 1);
+    for (let i = 0; i < lengths.length; i++) if (lengths[i]) counts[lengths[i]]++;
+    const nextCode = new Uint16Array(maxLen + 1);
+    let code = 0;
+    for (let b = 1; b <= maxLen; b++) { code = (code + counts[b - 1]) << 1; nextCode[b] = code; }
+    const table = {};
+    for (let sym = 0; sym < lengths.length; sym++) {
+      const len = lengths[sym];
+      if (len) {
+        let rev = 0, c = nextCode[len]++;
+        for (let j = 0; j < len; j++) { rev = (rev << 1) | (c & 1); c >>>= 1; }
+        table[(len << 16) | rev] = sym;
+      }
+    }
+    return { table: table, maxLen: maxLen };
+  }
+  function decodeSym(huff) {
+    let code = 0;
+    for (let len = 1; len <= huff.maxLen; len++) {
+      code |= readBits(1) << (len - 1);
+      const key = (len << 16) | code;
+      if (huff.table[key] !== undefined) return huff.table[key];
+    }
+    throw new Error('Huffman code error');
+  }
+  const lenBase = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  const lenExtra = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const distBase = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  const distExtra = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  const clOrder = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  const out = [];
+  let bfinal = 0;
+  while (!bfinal) {
+    bfinal = readBits(1);
+    const btype = readBits(2);
+    if (btype === 0) {
+      bitBuf = 0; bitCnt = 0;
+      const len = src[pos] | (src[pos + 1] << 8); pos += 4;
+      for (let i = 0; i < len; i++) out.push(src[pos++]);
+    } else {
+      let litHuff, distHuff;
+      if (btype === 1) {
+        const ll = new Uint8Array(288);
+        for (let i = 0; i <= 143; i++) ll[i] = 8;
+        for (let i = 144; i <= 255; i++) ll[i] = 9;
+        for (let i = 256; i <= 279; i++) ll[i] = 7;
+        for (let i = 280; i <= 287; i++) ll[i] = 8;
+        litHuff = buildHuff(ll); distHuff = buildHuff(new Uint8Array(32).fill(5));
+      } else {
+        const hlit = readBits(5) + 257, hdist = readBits(5) + 1, hclen = readBits(4) + 4;
+        const clLens = new Uint8Array(19);
+        for (let i = 0; i < hclen; i++) clLens[clOrder[i]] = readBits(3);
+        const clHuff = buildHuff(clLens);
+        const allLens = new Uint8Array(hlit + hdist);
+        let idx = 0;
+        while (idx < allLens.length) {
+          const sym = decodeSym(clHuff);
+          if (sym < 16) allLens[idx++] = sym;
+          else if (sym === 16) { const rep = readBits(2) + 3, prev = allLens[idx - 1]; for (let r = 0; r < rep; r++) allLens[idx++] = prev; }
+          else if (sym === 17) { const rep = readBits(3) + 3; for (let r = 0; r < rep; r++) allLens[idx++] = 0; }
+          else { const rep = readBits(7) + 11; for (let r = 0; r < rep; r++) allLens[idx++] = 0; }
+        }
+        litHuff = buildHuff(allLens.slice(0, hlit));
+        distHuff = buildHuff(allLens.slice(hlit));
+      }
+      while (true) {
+        const sym = decodeSym(litHuff);
+        if (sym === 256) break;
+        if (sym < 256) out.push(sym);
+        else {
+          const lIdx = sym - 257;
+          const length = lenBase[lIdx] + readBits(lenExtra[lIdx]);
+          const dIdx = decodeSym(distHuff);
+          const dist = distBase[dIdx] + readBits(distExtra[dIdx]);
+          for (let i = 0; i < length; i++) out.push(out[out.length - dist]);
+        }
+      }
+    }
+  }
+  return new Uint8Array(out);
+}
+
 // =========================================================================
-// CROSS-DEVICE CLOUD SHORT LINK ENGINE (JSONBlob + Dpaste + Bytebin Fallback)
-// Gives ultra-short URL: https://your-domain/#g=<short-id> that opens on ANY device!
+// CROSS-DEVICE CLOUD SHORT LINK ENGINE (CORS-Verified Multi-Provider)
 // =========================================================================
 async function uploadToCrossDeviceCloud(payloadObj) {
   const rawJson = JSON.stringify(payloadObj);
   const compressedStr = await compressCompactPayload(rawJson);
 
-  // Provider 1: JSONBlob (Returns ultra-short 19-digit numeric ID -> prefix '1')
-  try {
-    const res1 = await fetch('https://jsonblob.com/api/jsonBlob', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify({ d: compressedStr })
-    });
-    if (res1.ok) {
-      const loc = res1.headers.get('X-jsonblob') || res1.headers.get('Location') || '';
-      const idMatch = loc.match(/([0-9a-zA-Z_-]+)\s*$/);
-      if (idMatch && idMatch[1]) {
-        return '1' + idMatch[1];
-      }
-    }
-  } catch (e) {}
-
-  // Provider 2: Bytebin (Returns 7-char ultra-short ID -> prefix '2')
+  // Provider 1: Bytebin (CORS Access-Control-Allow-Origin: *, returns 7-char key -> prefix '2')
   try {
     const res2 = await fetch('https://bytebin.lucko.me/post', {
       method: 'POST',
@@ -855,7 +1032,7 @@ async function uploadToCrossDeviceCloud(payloadObj) {
     }
   } catch (e) {}
 
-  // Provider 3: Dpaste (Returns 9-char ultra-short ID -> prefix '3')
+  // Provider 2: Dpaste (CORS-enabled paste API -> prefix '3')
   try {
     const form = new URLSearchParams();
     form.append('content', compressedStr);
@@ -870,6 +1047,21 @@ async function uploadToCrossDeviceCloud(payloadObj) {
       const idMatch3 = textUrl.match(/dpaste\.com\/([A-Za-z0-9]+)/);
       if (idMatch3 && idMatch3[1]) {
         return '3' + idMatch3[1];
+      }
+    }
+  } catch (e) {}
+
+  // Provider 3: Paste.rs (CORS-enabled plain text paste -> prefix '4')
+  try {
+    const res4 = await fetch('https://paste.rs/', {
+      method: 'POST',
+      body: compressedStr
+    });
+    if (res4.ok) {
+      const url4 = (await res4.text()).trim();
+      const idMatch4 = url4.match(/paste\.rs\/([A-Za-z0-9._-]+)/);
+      if (idMatch4 && idMatch4[1]) {
+        return '4' + idMatch4[1];
       }
     }
   } catch (e) {}
@@ -897,6 +1089,10 @@ async function fetchFromCrossDeviceCloud(cloudCode) {
     compressedStr = (await res.text()).trim();
   } else if (provider === '3') {
     const res = await fetch('https://dpaste.com/' + encodeURIComponent(remoteId) + '.txt');
+    if (!res.ok) throw new Error('ไม่พบข้อมูลลิงก์บนคลาวด์ หรือลิงก์ถูกลบแล้ว');
+    compressedStr = (await res.text()).trim();
+  } else if (provider === '4') {
+    const res = await fetch('https://paste.rs/' + encodeURIComponent(remoteId));
     if (!res.ok) throw new Error('ไม่พบข้อมูลลิงก์บนคลาวด์ หรือลิงก์ถูกลบแล้ว');
     compressedStr = (await res.text()).trim();
   } else {
@@ -986,7 +1182,133 @@ const LZUri = (function() {
       if (enlargeIn == 0) { enlargeIn = Math.pow(2, numBits); numBits++; }
     }
   }
+  function _compress(uncompressed, bitsPerChar, getCharFromInt) {
+    if (uncompressed == null) return "";
+    let i, value, context_dictionary = {}, context_dictionaryToCreate = {}, context_c = "", context_wc = "", context_w = "",
+        context_enlargeIn = 2, context_dictSize = 3, context_numBits = 2, context_data = [], context_data_val = 0, context_data_position = 0, ii;
+    for (ii = 0; ii < uncompressed.length; ii += 1) {
+      context_c = uncompressed.charAt(ii);
+      if (!Object.prototype.hasOwnProperty.call(context_dictionary, context_c)) {
+        context_dictionary[context_c] = context_dictSize++;
+        context_dictionaryToCreate[context_c] = true;
+      }
+      context_wc = context_w + context_c;
+      if (Object.prototype.hasOwnProperty.call(context_dictionary, context_wc)) {
+        context_w = context_wc;
+      } else {
+        if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
+          if (context_w.charCodeAt(0) < 256) {
+            for (i = 0; i < context_numBits; i++) {
+              context_data_val = (context_data_val << 1);
+              if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+              else { context_data_position++; }
+            }
+            value = context_w.charCodeAt(0);
+            for (i = 0; i < 8; i++) {
+              context_data_val = (context_data_val << 1) | (value & 1);
+              if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+              else { context_data_position++; }
+              value = value >> 1;
+            }
+          } else {
+            value = 1;
+            for (i = 0; i < context_numBits; i++) {
+              context_data_val = (context_data_val << 1) | value;
+              if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+              else { context_data_position++; }
+              value = 0;
+            }
+            value = context_w.charCodeAt(0);
+            for (i = 0; i < 16; i++) {
+              context_data_val = (context_data_val << 1) | (value & 1);
+              if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+              else { context_data_position++; }
+              value = value >> 1;
+            }
+          }
+          context_enlargeIn--;
+          if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
+          delete context_dictionaryToCreate[context_w];
+        } else {
+          value = context_dictionary[context_w];
+          for (i = 0; i < context_numBits; i++) {
+            context_data_val = (context_data_val << 1) | (value & 1);
+            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+            else { context_data_position++; }
+            value = value >> 1;
+          }
+        }
+        context_enlargeIn--;
+        if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
+        context_dictionary[context_wc] = context_dictSize++;
+        context_w = String(context_c);
+      }
+    }
+    if (context_w !== "") {
+      if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
+        if (context_w.charCodeAt(0) < 256) {
+          for (i = 0; i < context_numBits; i++) {
+            context_data_val = (context_data_val << 1);
+            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+            else { context_data_position++; }
+          }
+          value = context_w.charCodeAt(0);
+          for (i = 0; i < 8; i++) {
+            context_data_val = (context_data_val << 1) | (value & 1);
+            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+            else { context_data_position++; }
+            value = value >> 1;
+          }
+        } else {
+          value = 1;
+          for (i = 0; i < context_numBits; i++) {
+            context_data_val = (context_data_val << 1) | value;
+            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+            else { context_data_position++; }
+            value = 0;
+          }
+          value = context_w.charCodeAt(0);
+          for (i = 0; i < 16; i++) {
+            context_data_val = (context_data_val << 1) | (value & 1);
+            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+            else { context_data_position++; }
+            value = value >> 1;
+          }
+        }
+        context_enlargeIn--;
+        if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
+        delete context_dictionaryToCreate[context_w];
+      } else {
+        value = context_dictionary[context_w];
+        for (i = 0; i < context_numBits; i++) {
+          context_data_val = (context_data_val << 1) | (value & 1);
+          if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+          else { context_data_position++; }
+          value = value >> 1;
+        }
+      }
+      context_enlargeIn--;
+      if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
+    }
+    value = 2;
+    for (i = 0; i < context_numBits; i++) {
+      context_data_val = (context_data_val << 1) | (value & 1);
+      if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+      else { context_data_position++; }
+      value = value >> 1;
+    }
+    while (true) {
+      context_data_val = (context_data_val << 1);
+      if (context_data_position == bitsPerChar - 1) { context_data.push(getCharFromInt(context_data_val)); break; }
+      else context_data_position++;
+    }
+    return context_data.join('');
+  }
   return {
+    compressToEncodedURIComponent: function(input) {
+      if (input == null) return "";
+      return _compress(input, 6, function(a) { return keyStrUriSafe.charAt(a); });
+    },
     decompressFromEncodedURIComponent: function(input) {
       if (!input) return null;
       input = input.replace(/ /g, "+");
@@ -1096,11 +1418,19 @@ async function extractZipBuffer(arrayBuffer) {
     let fileBytes;
     if (method === 0) { fileBytes = compData; }
     else if (method === 8) {
-      const ds = new DecompressionStream('deflate-raw');
-      const writer = ds.writable.getWriter();
-      writer.write(compData);
-      writer.close();
-      fileBytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+      if ('DecompressionStream' in window) {
+        try {
+          const ds = new DecompressionStream('deflate-raw');
+          const writer = ds.writable.getWriter();
+          writer.write(compData);
+          writer.close();
+          fileBytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+        } catch (e) {
+          fileBytes = pureJsInflateRawBytes(compData);
+        }
+      } else {
+        fileBytes = pureJsInflateRawBytes(compData);
+      }
     } else { continue; }
     rawEntries.push({ fileName: fileName, fileBytes: fileBytes });
   }
