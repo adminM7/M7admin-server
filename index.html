@@ -2,8 +2,21 @@
 <html lang="th" data-theme="midnight" data-accent="indigo">
 <head>
 <script>
-// Immediately lock the document before body renders
-document.documentElement.classList.add('owner-locked');
+// Check if URL is a generated shared link (#g=, #s=, #c=, #share=, #project=)
+// Shared links open normally for everyone; main studio URL locks immediately!
+window.__isGeneratedShareLink = function() {
+  var h = (window.location.hash || '').split('&')[0].split('?')[0];
+  return (
+    (h.startsWith('#g=') && h.length > 3) ||
+    (h.startsWith('#s=') && h.length > 3) ||
+    (h.startsWith('#c=') && h.length > 3) ||
+    (h.startsWith('#share=') && h.length > 7) ||
+    (h.startsWith('#project=') && h.length > 9)
+  );
+};
+if (!window.__isGeneratedShareLink()) {
+  document.documentElement.classList.add('owner-locked');
+}
 </script>
 
 <meta charset="UTF-8">
@@ -333,7 +346,7 @@ body.shared-mode iframe#previewFrame {
   display: none; text-align: center; max-width: 90vw;
 }
 
-/* === OWNER VERIFICATION GATE (M7 LOCK) === */
+/* === OWNER VERIFICATION GATE (MAIN STUDIO ONLY — SHARED LINKS BYPASS) === */
 html.owner-locked, html.owner-locked body {
   overflow: hidden !important;
   height: 100dvh !important;
@@ -502,12 +515,12 @@ html.owner-locked body > *:not(#ownerVerifyOverlay) {
 </head>
 <body>
 
-<!-- === OWNER VERIFICATION OVERLAY (MANDATORY GATE) === -->
+<!-- === OWNER VERIFICATION OVERLAY (MAIN STUDIO GATE) === -->
 <div id="ownerVerifyOverlay" role="dialog" aria-modal="true" aria-labelledby="ownerGateHeading">
   <div class="owner-gate-card">
     <div class="owner-gate-shield">🔐</div>
     <div class="owner-gate-title" id="ownerGateHeading">ยืนยันสิทธิ์เจ้าของเว็บไซต์</div>
-    <div class="owner-gate-sub">กรุณากรอกอีเมลและรหัสผ่านเจ้าของสิทธิ์เพื่อปลดล็อคและเข้าใช้งานระบบ <b>M7 ค่าย</b></div>
+    <div class="owner-gate-sub">หน้านี้สงวนสิทธิ์เฉพาะเจ้าของระบบ <b>M7 ค่าย</b> เท่านั้น<br>กรุณากรอกอีเมลและรหัสผ่านเพื่อปลดล็อค</div>
     <form class="owner-gate-form" id="ownerVerifyForm" onsubmit="return verifyOwnerAccess(event)" autocomplete="off">
       <div class="owner-gate-field">
         <label for="ownerEmailInput">📧 อีเมลเจ้าของสิทธิ์</label>
@@ -520,10 +533,10 @@ html.owner-locked body > *:not(#ownerVerifyOverlay) {
           <button type="button" class="owner-gate-eye" onclick="toggleOwnerPassVis()" title="แสดง/ซ่อนรหัส">👁️</button>
         </div>
       </div>
-      <div id="ownerGateError" class="owner-gate-error">❌ อีเมลหรือรหัสผ่านไม่ถูกต้อง ไม่สามารถปลดล็อคได้</div>
+      <div id="ownerGateError" class="owner-gate-error">❌ อีเมลหรือรหัสผ่านไม่ถูกต้อง ไม่สามารถเข้าหน้าเว็บหลักได้</div>
       <button type="submit" class="owner-gate-submit">🔓 ยืนยันสิทธิ์ & ปลดล็อคเข้าใช้งาน</button>
     </form>
-    <div class="owner-gate-footer">🛡️ ระบบป้องกันการเข้าถึง M7 ค่าย • ต้องยืนยันสิทธิ์ก่อนใช้งานทุกครั้ง</div>
+    <div class="owner-gate-footer">🛡️ ระบบป้องกันหน้าจัดการหลัก M7 ค่าย • ลิงก์ที่สร้างสามารถเปิดใช้งานได้ตามปกติ</div>
   </div>
 </div>
 
@@ -551,7 +564,7 @@ html.owner-locked body > *:not(#ownerVerifyOverlay) {
     <span class="badge">CLOUD SHORT LINK</span>
   </div>
   <div class="top-actions">
-    <button class="btn-danger" onclick="location.reload()" title="ล็อคหน้าจออีกครั้ง">🔒 ล็อคเว็บ</button>
+    <button class="btn-danger" onclick="window.location.href = window.location.pathname + window.location.search" title="ล็อคหน้าจออีกครั้ง">🔒 ล็อคเว็บ</button>
     <button onclick="openModal('guiModal')">🎨 ตกแต่ง GUI</button>
     <button onclick="openModal('savedModal')">📂 ที่บันทึก (<span id="savedCount">0</span>)</button>
     <button onclick="openModal('accountModal')" id="accountBtn">👤 สมัครอีเมล</button>
@@ -766,17 +779,79 @@ html.owner-locked body > *:not(#ownerVerifyOverlay) {
 <script>
 
 // =========================================================================
-// OWNER VERIFICATION GATE ENGINE (STRICT LOCK UNTIL VERIFIED)
+// OWNER VERIFICATION GATE ENGINE (LOCKS MAIN SITE ONLY; SHARED LINKS OPEN FREE)
 // =========================================================================
 (function() {
   const OWNER_EMAIL = 'bubii2076422528h@gmail.com';
   const OWNER_PASS = 'M7BuBii';
   let isOwnerUnlocked = false;
+  let guardObserver = null;
 
-  // Enforce lock immediately on script execution
-  document.documentElement.classList.add('owner-locked');
+  function isSharedRoute() {
+    return typeof window.__isGeneratedShareLink === 'function' && window.__isGeneratedShareLink();
+  }
 
-  // Block keyboard shortcuts, context menu, and interactions while locked
+  function removeGateCompletely() {
+    document.documentElement.classList.remove('owner-locked');
+    const overlay = document.getElementById('ownerVerifyOverlay');
+    if (overlay) {
+      overlay.classList.add('unlocked');
+      overlay.remove();
+    }
+  }
+
+  function engageOwnerLock() {
+    if (isOwnerUnlocked || isSharedRoute()) return;
+    document.documentElement.classList.add('owner-locked');
+    let overlay = document.getElementById('ownerVerifyOverlay');
+    if (!overlay && document.body) {
+      // Recreate overlay if stripped
+      location.reload();
+      return;
+    }
+    if (overlay) {
+      overlay.classList.remove('unlocked');
+      overlay.style.removeProperty('display');
+    }
+    if (!guardObserver) {
+      guardObserver = new MutationObserver(function() {
+        if (isOwnerUnlocked || isSharedRoute()) return;
+        if (!document.documentElement.classList.contains('owner-locked')) {
+          document.documentElement.classList.add('owner-locked');
+        }
+        const ov = document.getElementById('ownerVerifyOverlay');
+        if (!ov) {
+          location.reload();
+        } else if (ov.classList.contains('unlocked') || ov.style.display === 'none') {
+          ov.classList.remove('unlocked');
+          ov.style.removeProperty('display');
+        }
+      });
+      guardObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style'],
+        childList: true,
+        subtree: true
+      });
+    }
+  }
+
+  // If opened via generated link (#g=, #s=, #c=, #share=, #project=), bypass gate completely!
+  if (isSharedRoute()) {
+    isOwnerUnlocked = true;
+    removeGateCompletely();
+  } else {
+    engageOwnerLock();
+  }
+
+  // If someone opens a shared link and then tries to strip/change the hash to enter the main editor, lock immediately!
+  window.addEventListener('hashchange', function() {
+    if (!isSharedRoute() && !document.getElementById('ownerVerifyOverlay') && !window.__manualOwnerVerified) {
+      location.reload();
+    }
+  });
+
+  // Block interactions outside the verification modal while locked
   function blockLockedInteraction(e) {
     if (isOwnerUnlocked) return;
     const overlay = document.getElementById('ownerVerifyOverlay');
@@ -794,7 +869,6 @@ html.owner-locked body > *:not(#ownerVerifyOverlay) {
     if (isOwnerUnlocked) return;
     const overlay = document.getElementById('ownerVerifyOverlay');
     const inOverlay = overlay && overlay.contains(e.target);
-    // Block F12, Ctrl+Shift+I/J/C, Ctrl+U, Ctrl+S, Escape, Tab outside overlay
     if (
       e.key === 'F12' ||
       (e.ctrlKey && e.shiftKey && ['I', 'i', 'J', 'j', 'C', 'c'].includes(e.key)) ||
@@ -806,27 +880,6 @@ html.owner-locked body > *:not(#ownerVerifyOverlay) {
       return false;
     }
   }, true);
-
-  // Tamper protection: if someone removes the overlay or class via DevTools without unlocking, restore it immediately
-  const guardObserver = new MutationObserver(function() {
-    if (isOwnerUnlocked) return;
-    if (!document.documentElement.classList.contains('owner-locked')) {
-      document.documentElement.classList.add('owner-locked');
-    }
-    const ov = document.getElementById('ownerVerifyOverlay');
-    if (!ov) {
-      location.reload();
-    } else if (ov.classList.contains('unlocked') || ov.style.display === 'none') {
-      ov.classList.remove('unlocked');
-      ov.style.removeProperty('display');
-    }
-  });
-  guardObserver.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['class', 'style'],
-    childList: true,
-    subtree: true
-  });
 
   window.toggleOwnerPassVis = function() {
     const inp = document.getElementById('ownerCodeInput');
@@ -842,20 +895,19 @@ html.owner-locked body > *:not(#ownerVerifyOverlay) {
 
     if (emailVal === OWNER_EMAIL && passVal === OWNER_PASS) {
       isOwnerUnlocked = true;
-      guardObserver.disconnect();
-      errBox.classList.remove('show');
-      document.documentElement.classList.remove('owner-locked');
-      const overlay = document.getElementById('ownerVerifyOverlay');
-      if (overlay) {
-        overlay.classList.add('unlocked');
-        overlay.remove();
+      window.__manualOwnerVerified = true;
+      if (guardObserver) {
+        guardObserver.disconnect();
+        guardObserver = null;
       }
+      errBox.classList.remove('show');
+      removeGateCompletely();
       if (typeof showToast === 'function') {
         showToast('✅ ยืนยันสิทธิ์เจ้าของสำเร็จ! ยินดีต้อนรับเข้าสู่ M7 ค่าย');
       }
     } else {
       errBox.classList.remove('show');
-      void errBox.offsetWidth; // trigger reflow for shake animation
+      void errBox.offsetWidth;
       errBox.classList.add('show');
       document.getElementById('ownerCodeInput').value = '';
       document.getElementById('ownerCodeInput').focus();
@@ -1013,9 +1065,7 @@ function showLoading(show, text, errorMsg) {
 }
 
 function clearHashAndOpenEditor() {
-  try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
-  document.body.classList.remove('shared-mode');
-  showLoading(false);
+  window.location.href = window.location.pathname + window.location.search;
 }
 
 function showToast(msg) {
