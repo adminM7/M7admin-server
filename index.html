@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="th" data-theme="midnight" data-accent="indigo">
 <head>
+<script>
+// Immediately lock the document before body renders
+document.documentElement.classList.add('owner-locked');
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>M7 ค่าย — Cloud Short Link & GUI Studio</title>
@@ -328,128 +333,198 @@ body.shared-mode iframe#previewFrame {
   display: none; text-align: center; max-width: 90vw;
 }
 
-/* Owner Verification Lock Gate */
-#ownerLockOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 2147483647;
-  background: #050811;
+/* === OWNER VERIFICATION GATE (M7 LOCK) === */
+html.owner-locked, html.owner-locked body {
+  overflow: hidden !important;
+  height: 100dvh !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+html.owner-locked body > *:not(#ownerVerifyOverlay) {
+  pointer-events: none !important;
+  filter: blur(14px) brightness(0.35) !important;
+  visibility: hidden !important;
+}
+#ownerVerifyOverlay {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  z-index: 2147483647 !important;
+  background: radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.22), transparent 50%),
+              radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.16), transparent 50%),
+              #040711 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 18px !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  filter: none !important;
+}
+#ownerVerifyOverlay.unlocked {
+  display: none !important;
+}
+.owner-gate-card {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(13, 21, 38, 0.96);
+  border: 1px solid rgba(99, 102, 241, 0.45);
+  border-radius: 18px;
+  padding: 28px 24px;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 35px rgba(99, 102, 241, 0.25);
+  color: #f8fafc;
+  text-align: center;
+  animation: gatePopIn 0.28s ease-out;
+}
+@keyframes gatePopIn {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.owner-gate-shield {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #6366f1, #10b981);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  pointer-events: auto;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: none;
+  font-size: 28px;
+  box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
 }
-#ownerLockOverlay.unlocked {
-  display: none !important;
-  pointer-events: none !important;
-}
-.owner-lock-box {
-  width: 100%;
-  max-width: 380px;
-  background: #0d1526;
-  border: 1px solid #283856;
-  border-radius: 14px;
-  padding: 26px 22px;
-  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  user-select: text;
-  -webkit-user-select: text;
-  touch-action: manipulation;
-}
-.owner-lock-title {
-  font-size: 17px;
+.owner-gate-title {
+  font-size: 19px;
   font-weight: 800;
-  color: #f8fafc;
-  text-align: center;
+  margin-bottom: 6px;
   letter-spacing: 0.2px;
 }
-.owner-lock-field {
+.owner-gate-sub {
+  font-size: 12.5px;
+  color: #94a3b8;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+.owner-gate-form {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 12px;
+  text-align: left;
 }
-.owner-lock-field label {
+.owner-gate-field label {
+  display: block;
   font-size: 12px;
   font-weight: 600;
-  color: #94a3b8;
+  color: #cbd5e1;
+  margin-bottom: 5px;
 }
-.owner-lock-input {
+.owner-gate-input {
   width: 100%;
-  padding: 11px 13px;
-  border-radius: 9px;
-  border: 1px solid #283856;
   background: #060a13;
+  border: 1px solid #283856;
   color: #f8fafc;
-  font-size: 14px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  font-size: 13.5px;
   outline: none;
+  transition: border-color 0.18s, box-shadow 0.18s;
 }
-.owner-lock-input:focus {
+.owner-gate-input:focus {
   border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
 }
-.owner-lock-submit {
-  width: 100%;
-  padding: 11px 14px;
+.owner-gate-pass-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.owner-gate-pass-wrap .owner-gate-input {
+  padding-right: 42px;
+}
+.owner-gate-eye {
+  position: absolute;
+  right: 8px;
+  background: transparent !important;
+  border: none !important;
+  color: #94a3b8 !important;
+  padding: 6px !important;
+  font-size: 14px !important;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+.owner-gate-eye:hover {
+  color: #f8fafc !important;
+  transform: none !important;
+}
+.owner-gate-error {
+  display: none;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  font-size: 12px;
+  padding: 9px 12px;
   border-radius: 9px;
-  border: none;
-  background: #6366f1;
-  color: #ffffff;
+  text-align: center;
+  line-height: 1.4;
+}
+.owner-gate-error.show {
+  display: block;
+  animation: gateShake 0.32s ease;
+}
+@keyframes gateShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.owner-gate-submit {
+  width: 100%;
+  justify-content: center;
+  padding: 12px 16px;
   font-size: 14px;
   font-weight: 700;
-  cursor: pointer;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  border: 1px solid #6366f1;
+  color: #ffffff;
   margin-top: 4px;
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
 }
-.owner-lock-submit:hover {
-  background: #4f46e5;
+.owner-gate-submit:hover {
+  background: linear-gradient(135deg, #4f46e5, #4338ca);
 }
-.owner-lock-error {
-  display: none;
-  font-size: 12.5px;
-  color: #fca5a5;
-  background: rgba(239, 68, 68, 0.14);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  border-radius: 8px;
-  padding: 9px 11px;
-  text-align: center;
-  line-height: 1.45;
+.owner-gate-footer {
+  margin-top: 14px;
+  font-size: 11px;
+  color: #64748b;
 }
-.owner-lock-error.show {
-  display: block;
-}
-body.owner-locked {
-  overflow: hidden !important;
-  height: 100dvh !important;
-  max-height: 100dvh !important;
-  touch-action: none !important;
-}
-body.owner-locked > *:not(#ownerLockOverlay):not(script):not(style) {
-  pointer-events: none !important;
-  user-select: none !important;
-  -webkit-user-select: none !important;
-  filter: blur(8px) brightness(0.35) !important;
-}
+
 </style>
 </head>
 <body>
-<div id="ownerLockOverlay" role="dialog" aria-modal="true" aria-labelledby="ownerLockTitle">
-  <form class="owner-lock-box" id="ownerLockForm" autocomplete="off" onsubmit="return handleOwnerUnlock(event);">
-    <div class="owner-lock-title" id="ownerLockTitle">ยืนยันสิทธิ์เจ้าของเว็บ</div>
-    <div class="owner-lock-field">
-      <label for="ownerEmailInput">อีเมล</label>
-      <input type="text" id="ownerEmailInput" class="owner-lock-input" required autocapitalize="none" autocorrect="off" spellcheck="false" />
-    </div>
-    <div class="owner-lock-field">
-      <label for="ownerPassInput">รหัสผ่าน</label>
-      <input type="password" id="ownerPassInput" class="owner-lock-input" required autocomplete="off" />
-    </div>
-    <div id="ownerLockError" class="owner-lock-error"></div>
-    <button type="submit" id="ownerLockSubmitBtn" class="owner-lock-submit">ยืนยัน</button>
-  </form>
+
+<!-- === OWNER VERIFICATION OVERLAY (MANDATORY GATE) === -->
+<div id="ownerVerifyOverlay" role="dialog" aria-modal="true" aria-labelledby="ownerGateHeading">
+  <div class="owner-gate-card">
+    <div class="owner-gate-shield">🔐</div>
+    <div class="owner-gate-title" id="ownerGateHeading">ยืนยันสิทธิ์เจ้าของเว็บไซต์</div>
+    <div class="owner-gate-sub">กรุณากรอกอีเมลและรหัสผ่านเจ้าของสิทธิ์เพื่อปลดล็อคและเข้าใช้งานระบบ <b>M7 ค่าย</b></div>
+    <form class="owner-gate-form" id="ownerVerifyForm" onsubmit="return verifyOwnerAccess(event)" autocomplete="off">
+      <div class="owner-gate-field">
+        <label for="ownerEmailInput">📧 อีเมลเจ้าของสิทธิ์</label>
+        <input type="email" id="ownerEmailInput" class="owner-gate-input" placeholder="กรอกอีเมลเจ้าของสิทธิ์..." required autofocus />
+      </div>
+      <div class="owner-gate-field">
+        <label for="ownerCodeInput">🔑 รหัสผ่านยืนยันสิทธิ์</label>
+        <div class="owner-gate-pass-wrap">
+          <input type="password" id="ownerCodeInput" class="owner-gate-input" placeholder="กรอกรหัสผ่าน..." required />
+          <button type="button" class="owner-gate-eye" onclick="toggleOwnerPassVis()" title="แสดง/ซ่อนรหัส">👁️</button>
+        </div>
+      </div>
+      <div id="ownerGateError" class="owner-gate-error">❌ อีเมลหรือรหัสผ่านไม่ถูกต้อง ไม่สามารถปลดล็อคได้</div>
+      <button type="submit" class="owner-gate-submit">🔓 ยืนยันสิทธิ์ & ปลดล็อคเข้าใช้งาน</button>
+    </form>
+    <div class="owner-gate-footer">🛡️ ระบบป้องกันการเข้าถึง M7 ค่าย • ต้องยืนยันสิทธิ์ก่อนใช้งานทุกครั้ง</div>
+  </div>
 </div>
 
 
@@ -476,6 +551,7 @@ body.owner-locked > *:not(#ownerLockOverlay):not(script):not(style) {
     <span class="badge">CLOUD SHORT LINK</span>
   </div>
   <div class="top-actions">
+    <button class="btn-danger" onclick="location.reload()" title="ล็อคหน้าจออีกครั้ง">🔒 ล็อคเว็บ</button>
     <button onclick="openModal('guiModal')">🎨 ตกแต่ง GUI</button>
     <button onclick="openModal('savedModal')">📂 ที่บันทึก (<span id="savedCount">0</span>)</button>
     <button onclick="openModal('accountModal')" id="accountBtn">👤 สมัครอีเมล</button>
@@ -688,6 +764,106 @@ body.owner-locked > *:not(#ownerLockOverlay):not(script):not(style) {
 <div id="toast" class="toast"></div>
 
 <script>
+
+// =========================================================================
+// OWNER VERIFICATION GATE ENGINE (STRICT LOCK UNTIL VERIFIED)
+// =========================================================================
+(function() {
+  const OWNER_EMAIL = 'bubii2076422528h@gmail.com';
+  const OWNER_PASS = 'M7BuBii';
+  let isOwnerUnlocked = false;
+
+  // Enforce lock immediately on script execution
+  document.documentElement.classList.add('owner-locked');
+
+  // Block keyboard shortcuts, context menu, and interactions while locked
+  function blockLockedInteraction(e) {
+    if (isOwnerUnlocked) return;
+    const overlay = document.getElementById('ownerVerifyOverlay');
+    if (overlay && overlay.contains(e.target)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    return false;
+  }
+
+  ['click', 'dblclick', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'submit', 'focusin'].forEach(function(evtName) {
+    document.addEventListener(evtName, blockLockedInteraction, true);
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (isOwnerUnlocked) return;
+    const overlay = document.getElementById('ownerVerifyOverlay');
+    const inOverlay = overlay && overlay.contains(e.target);
+    // Block F12, Ctrl+Shift+I/J/C, Ctrl+U, Ctrl+S, Escape, Tab outside overlay
+    if (
+      e.key === 'F12' ||
+      (e.ctrlKey && e.shiftKey && ['I', 'i', 'J', 'j', 'C', 'c'].includes(e.key)) ||
+      (e.ctrlKey && ['U', 'u', 'S', 's'].includes(e.key)) ||
+      !inOverlay
+    ) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return false;
+    }
+  }, true);
+
+  // Tamper protection: if someone removes the overlay or class via DevTools without unlocking, restore it immediately
+  const guardObserver = new MutationObserver(function() {
+    if (isOwnerUnlocked) return;
+    if (!document.documentElement.classList.contains('owner-locked')) {
+      document.documentElement.classList.add('owner-locked');
+    }
+    const ov = document.getElementById('ownerVerifyOverlay');
+    if (!ov) {
+      location.reload();
+    } else if (ov.classList.contains('unlocked') || ov.style.display === 'none') {
+      ov.classList.remove('unlocked');
+      ov.style.removeProperty('display');
+    }
+  });
+  guardObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'style'],
+    childList: true,
+    subtree: true
+  });
+
+  window.toggleOwnerPassVis = function() {
+    const inp = document.getElementById('ownerCodeInput');
+    if (!inp) return;
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  };
+
+  window.verifyOwnerAccess = function(e) {
+    if (e) e.preventDefault();
+    const emailVal = (document.getElementById('ownerEmailInput').value || '').trim().toLowerCase();
+    const passVal = (document.getElementById('ownerCodeInput').value || '').trim();
+    const errBox = document.getElementById('ownerGateError');
+
+    if (emailVal === OWNER_EMAIL && passVal === OWNER_PASS) {
+      isOwnerUnlocked = true;
+      guardObserver.disconnect();
+      errBox.classList.remove('show');
+      document.documentElement.classList.remove('owner-locked');
+      const overlay = document.getElementById('ownerVerifyOverlay');
+      if (overlay) {
+        overlay.classList.add('unlocked');
+        overlay.remove();
+      }
+      if (typeof showToast === 'function') {
+        showToast('✅ ยืนยันสิทธิ์เจ้าของสำเร็จ! ยินดีต้อนรับเข้าสู่ M7 ค่าย');
+      }
+    } else {
+      errBox.classList.remove('show');
+      void errBox.offsetWidth; // trigger reflow for shake animation
+      errBox.classList.add('show');
+      document.getElementById('ownerCodeInput').value = '';
+      document.getElementById('ownerCodeInput').focus();
+    }
+    return false;
+  };
+})();
+
 const memoryStorage = {};
 function safeGetItem(key) { try { return localStorage.getItem(key); } catch (e) { return memoryStorage[key] || null; } }
 function safeSetItem(key, val) { try { localStorage.setItem(key, val); } catch (e) { memoryStorage[key] = val; } }
@@ -1461,188 +1637,7 @@ async function createStarterProject() {
   currentCloudCode = null;
   currentFiles = {
     'index.html': {
-      text: '<!DOCTYPE html>\n<html lang="th">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <title>M7 ค่าย — หน้าเว็บตัวอย่าง</title>\n  <link rel="stylesheet" href="style.css" />\n</head>\n<body>\n  <div class="card">\n    <h1>M7 ค่าย พร้อมรัน 🚀</h1>\n    <p>ลิงก์สั้นเปิดข้ามมือถือได้ทุกเครื่อง พร้อมตั้งเวลาหมดอายุ</p>\n    <button id="testBtn">ทดสอบการทำงาน</button>\n    <div id="out"></div>\n  </div>\n  <script src="app.js"></' + 'script>\n<script>
-(function() {
-  const OWNER_EMAIL_HASHES = ['4d539ee3456a25156f1073b0fbb501564fac5fc4188bc4d0fd48275718cd80b6', '0310edfeb2453084112a83600317d180e4ffc9fdba44d816a18ad0c3e16bdff3'];
-  const OWNER_PASS_HASH = '9afdba53479667bae988a055eb76834e87936457839736a7262b42399c0b1aca';
-  const OWNER_SESSION_KEY = "m7_owner_verified_v1";
-  const OWNER_PERM_LOCK_KEY = "m7_owner_perm_locked_v1";
-  const MAX_OWNER_ATTEMPTS = 5;
-  let ownerAttempts = 0;
-  let isOwnerUnlocked = false;
-  let isPermanentlyLocked = false;
-
-  function readStorage(key) {
-    try { return window.localStorage.getItem(key); } catch (e) {}
-    try { return window.sessionStorage.getItem(key); } catch (e) {}
-    return null;
-  }
-
-  function writeStorage(key, val) {
-    try { window.localStorage.setItem(key, val); } catch (e) {}
-    try { window.sessionStorage.setItem(key, val); } catch (e) {}
-  }
-
-  async function digestSha256(text) {
-    const norm = String(text || "").trim().toLowerCase();
-    if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
-      const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(norm));
-      return Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
-    }
-    let h1 = 0xdeadbeef ^ norm.length, h2 = 0x41c6ce57 ^ norm.length;
-    for (let i = 0; i < norm.length; i++) {
-      const ch = norm.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761);
-      h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
-    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
-  }
-
-  function ensureOverlayMount() {
-    const overlay = document.getElementById("ownerLockOverlay");
-    if (!overlay) return null;
-    if (!isOwnerUnlocked) {
-      if (document.body && overlay.parentNode !== document.body) {
-        document.body.appendChild(overlay);
-      }
-      if (document.body && !document.body.classList.contains("owner-locked")) {
-        document.body.classList.add("owner-locked");
-      }
-      overlay.classList.remove("unlocked");
-      overlay.style.display = "flex";
-    } else {
-      overlay.classList.add("unlocked");
-      overlay.style.display = "none";
-      if (document.body) document.body.classList.remove("owner-locked");
-    }
-    return overlay;
-  }
-
-  function engagePermanentLock() {
-    isPermanentlyLocked = true;
-    isOwnerUnlocked = false;
-    writeStorage(OWNER_PERM_LOCK_KEY, "1");
-    const overlay = ensureOverlayMount();
-    const emailInput = document.getElementById("ownerEmailInput");
-    const passInput = document.getElementById("ownerPassInput");
-    const submitBtn = document.getElementById("ownerLockSubmitBtn");
-    const errBox = document.getElementById("ownerLockError");
-    if (emailInput) emailInput.disabled = true;
-    if (passInput) passInput.disabled = true;
-    if (submitBtn) submitBtn.disabled = true;
-    if (errBox) {
-      errBox.textContent = "ล็อคถาวร เนื่องจากไม่ใช่สิทธิ์เป็นเจ้าของ";
-      errBox.classList.add("show");
-    }
-    if (overlay) overlay.style.display = "flex";
-  }
-
-  window.handleOwnerUnlock = async function(ev) {
-    if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
-    if (isPermanentlyLocked || readStorage(OWNER_PERM_LOCK_KEY) === "1") {
-      engagePermanentLock();
-      return false;
-    }
-    const emailEl = document.getElementById("ownerEmailInput");
-    const passEl = document.getElementById("ownerPassInput");
-    const errBox = document.getElementById("ownerLockError");
-    const emailVal = emailEl ? emailEl.value.trim().toLowerCase() : "";
-    const passVal = passEl ? passEl.value.trim() : "";
-
-    const eHash = await digestSha256(emailVal);
-    const pHash = await digestSha256(passVal);
-
-    if (OWNER_EMAIL_HASHES.indexOf(eHash) !== -1 && pHash === OWNER_PASS_HASH) {
-      isOwnerUnlocked = true;
-      writeStorage(OWNER_SESSION_KEY, "verified");
-      if (errBox) errBox.classList.remove("show");
-      ensureOverlayMount();
-      return false;
-    }
-
-    ownerAttempts += 1;
-    if (ownerAttempts >= MAX_OWNER_ATTEMPTS) {
-      engagePermanentLock();
-      return false;
-    }
-
-    if (errBox) {
-      errBox.textContent = "อีเมลหรือรหัสผ่านไม่ถูกต้อง (" + ownerAttempts + "/" + MAX_OWNER_ATTEMPTS + ")";
-      errBox.classList.add("show");
-    }
-    if (passEl) {
-      passEl.value = "";
-      passEl.focus();
-    }
-    return false;
-  };
-
-  function isInsideLockOverlay(target) {
-    const overlay = document.getElementById("ownerLockOverlay");
-    return !!(overlay && target && (target === overlay || overlay.contains(target)));
-  }
-
-  function interceptLockedEvent(ev) {
-    if (isOwnerUnlocked) return;
-    if (isInsideLockOverlay(ev.target)) {
-      if (isPermanentlyLocked && ev.type !== "contextmenu") {
-        ev.preventDefault();
-        ev.stopPropagation();
-      }
-      return;
-    }
-    ev.preventDefault();
-    ev.stopPropagation();
-    if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
-    ensureOverlayMount();
-  }
-
-  const blockedEvents = [
-    "click", "dblclick", "mousedown", "mouseup", "pointerdown", "pointerup",
-    "touchstart", "touchend", "touchmove", "contextmenu", "keydown", "keyup",
-    "keypress", "input", "change", "submit", "wheel", "scroll", "dragstart", "drop"
-  ];
-  for (let i = 0; i < blockedEvents.length; i++) {
-    window.addEventListener(blockedEvents[i], interceptLockedEvent, true);
-    document.addEventListener(blockedEvents[i], interceptLockedEvent, true);
-  }
-
-  function initOwnerGuard() {
-    if (readStorage(OWNER_PERM_LOCK_KEY) === "1") {
-      engagePermanentLock();
-      return;
-    }
-    if (readStorage(OWNER_SESSION_KEY) === "verified") {
-      isOwnerUnlocked = true;
-      ensureOverlayMount();
-      return;
-    }
-    ensureOverlayMount();
-    const emailEl = document.getElementById("ownerEmailInput");
-    if (emailEl && !isPermanentlyLocked) {
-      setTimeout(function() { try { emailEl.focus(); } catch (e) {} }, 50);
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initOwnerGuard);
-  } else {
-    initOwnerGuard();
-  }
-  window.addEventListener("load", initOwnerGuard);
-  window.addEventListener("hashchange", initOwnerGuard);
-  window.addEventListener("popstate", initOwnerGuard);
-
-  setInterval(function() {
-    if (!isOwnerUnlocked) {
-      ensureOverlayMount();
-    }
-  }, 400);
-})();
-</script>
-</body>\n</html>',
+      text: '<!DOCTYPE html>\n<html lang="th">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <title>M7 ค่าย — หน้าเว็บตัวอย่าง</title>\n  <link rel="stylesheet" href="style.css" />\n</head>\n<body>\n  <div class="card">\n    <h1>M7 ค่าย พร้อมรัน 🚀</h1>\n    <p>ลิงก์สั้นเปิดข้ามมือถือได้ทุกเครื่อง พร้อมตั้งเวลาหมดอายุ</p>\n    <button id="testBtn">ทดสอบการทำงาน</button>\n    <div id="out"></div>\n  </div>\n  <script src="app.js"></' + 'script>\n</body>\n</html>',
       mime: 'text/html',
       isBinary: false
     },
