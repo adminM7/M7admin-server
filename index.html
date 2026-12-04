@@ -73,6 +73,34 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 body { background: var(--bg-dark); color: var(--text-main); min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; transition: background 0.25s, color 0.25s; }
 
+/* Non-owner view-only non-interactive lock: visible page, clicks disabled */
+body.owner-locked-readonly .workspace,
+body.owner-locked-readonly .link-bar,
+body.owner-locked-readonly .mobile-tabs,
+body.owner-locked-readonly .top-actions {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.owner-status-pill {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+.owner-status-pill.unlocked {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.45);
+}
+.owner-status-pill.locked {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
 header {
   background: var(--bg-glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
@@ -218,7 +246,7 @@ iframe#previewFrame.device-tablet {
 }
 
 .modal-backdrop {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 50;
+  position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 60;
   display: none; align-items: center; justify-content: center; padding: 16px;
 }
 .modal-backdrop.open { display: flex; }
@@ -324,150 +352,9 @@ body.shared-mode iframe#previewFrame {
 .toast {
   position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
   background: var(--bg-panel); color: var(--text-main); border: 1px solid var(--primary); padding: 10px 18px;
-  border-radius: 99px; font-size: 12.5px; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+  border-radius: 99px; font-size: 12.5px; z-index: 120; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
   display: none; text-align: center; max-width: 90vw;
 }
-
-/* =========================================================================
-   ADVANCED OWNER GUARD / ANTI-LEAK SYSTEM STYLES
-   ========================================================================= */
-.guard-badge {
-  font-size: 10px;
-  background: rgba(239, 68, 68, 0.16);
-  color: #fca5a5;
-  padding: 2px 8px;
-  border-radius: 99px;
-  border: 1px solid rgba(239, 68, 68, 0.45);
-  font-weight: 700;
-}
-.guard-badge.active {
-  background: rgba(16, 185, 129, 0.18);
-  color: #34d399;
-  border-color: rgba(16, 185, 129, 0.45);
-}
-
-#ownerLockOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  background: radial-gradient(circle at top, #1a0b12 0%, #060811 65%, #030408 100%);
-  color: #f8fafc;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  overflow-y: auto;
-}
-#ownerLockOverlay.active {
-  display: flex;
-}
-.guard-card {
-  width: 100%;
-  max-width: 470px;
-  background: rgba(15, 23, 42, 0.94);
-  border: 1px solid rgba(239, 68, 68, 0.45);
-  border-radius: 18px;
-  padding: 26px 22px;
-  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 35px rgba(239, 68, 68, 0.15);
-  text-align: center;
-}
-.guard-icon-ring {
-  width: 68px;
-  height: 68px;
-  margin: 0 auto 14px;
-  border-radius: 50%;
-  background: rgba(239, 68, 68, 0.14);
-  border: 2px solid rgba(239, 68, 68, 0.55);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 32px;
-  box-shadow: 0 0 24px rgba(239, 68, 68, 0.25);
-}
-.guard-title {
-  font-size: 20px;
-  font-weight: 800;
-  color: #fecaca;
-  margin-bottom: 6px;
-}
-.guard-subtitle {
-  font-size: 13px;
-  color: #cbd5e1;
-  line-height: 1.55;
-  margin-bottom: 16px;
-}
-.guard-target-box {
-  background: rgba(2, 6, 23, 0.85);
-  border: 1px solid #334155;
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 12px;
-  color: #94a3b8;
-  margin-bottom: 14px;
-  word-break: break-all;
-}
-.guard-target-email {
-  color: #38bdf8;
-  font-weight: 700;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-.guard-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
-  font-weight: 700;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(239, 68, 68, 0.16);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
-  margin-bottom: 14px;
-}
-.guard-status-pill.ok {
-  background: rgba(16, 185, 129, 0.16);
-  border-color: rgba(16, 185, 129, 0.45);
-  color: #6ee7b7;
-}
-.guard-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 10px;
-}
-.guard-btn-primary {
-  width: 100%;
-  justify-content: center;
-  padding: 11px 14px;
-  font-size: 13px;
-  background: #ef4444;
-  border-color: #ef4444;
-  color: #fff;
-}
-.guard-btn-primary:hover {
-  background: #dc2626;
-  border-color: #dc2626;
-}
-.guard-btn-verify {
-  width: 100%;
-  justify-content: center;
-  padding: 10px 14px;
-  font-size: 13px;
-  background: #10b981;
-  border-color: #10b981;
-  color: #022c22;
-}
-.guard-note {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(148, 163, 184, 0.18);
-  font-size: 11px;
-  color: #94a3b8;
-  line-height: 1.5;
-  text-align: left;
-}
-
 </style>
 </head>
 <body>
@@ -484,93 +371,6 @@ body.shared-mode iframe#previewFrame {
   </div>
 </div>
 
-
-<!-- ADVANCED OWNER GUARD / ANTI-LEAK LOCK SCREEN -->
-<div id="ownerLockOverlay" role="dialog" aria-modal="true" aria-labelledby="guardHeading">
-  <div class="guard-card">
-    <div class="guard-icon-ring">🛡️</div>
-    <div id="guardStatusPill" class="guard-status-pill">🔒 ยืนยันตัวตนเจ้าของหน้าสร้างลิงก์</div>
-    <h2 id="guardHeading" class="guard-title">ยืนยันสิทธิ์เจ้าของเว็บหลัก</h2>
-    <p id="guardDesc" class="guard-subtitle">
-      หน้าสร้างลิงก์หลักของ <b>M7 ค่าย</b> ป้องกันการเข้าถึงโดยไม่ได้รับอนุญาต<br>
-      กรุณากรอก <b>อีเมลเจ้าของ</b> และ <b>รหัสยืนยัน</b> ให้ถูกต้องเพื่อเข้าใช้งานหน้าสร้างลิงก์ (เมื่อยืนยันสำเร็จจะเข้าสู่ระบบอัตโนมัติ)
-    </p>
-
-    <div class="field-group" style="text-align:left; margin-bottom:10px;">
-      <label for="guardUnlockInput">1. อีเมลเจ้าของ (Owner Email)</label>
-      <input type="email" id="guardUnlockInput" class="input-box" placeholder="กรอกอีเมลเจ้าของ..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyOwnerEmailOnDevice();}" />
-    </div>
-
-    <div class="field-group" style="text-align:left; margin-bottom:12px;">
-      <label for="guardCodeInput">2. รหัสยืนยันเจ้าของ (Owner Code)</label>
-      <input type="password" id="guardCodeInput" class="input-box" placeholder="กรอกรหัสยืนยัน..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyOwnerEmailOnDevice();}" />
-    </div>
-
-    <div id="guardDetectedInfo" style="margin-bottom:10px; font-size:11.5px; color:#f87171;">สถานะ: คุณไม่ใช่เจ้าของ — กรุณากรอกอีเมลและรหัสยืนยันให้ถูกต้อง</div>
-
-    <div class="guard-actions">
-      <button class="guard-btn-verify" onclick="verifyOwnerEmailOnDevice()">🔓 ยืนยันอีเมล &amp; รหัสยืนยัน (เข้าอัตโนมัติ)</button>
-      <button class="guard-btn-primary" onclick="rejectUnauthorizedAccess()">🚫 คุณไม่ใช่เจ้าของ (บล็อกการเข้าถึง)</button>
-    </div>
-
-    <div class="guard-note">
-      <b>🔒 ระบบป้องกันเต็มรูปแบบ (Full Anti-Leak &amp; Studio Lock):</b><br>
-      • <b>ลิงก์ที่สร้างจากเว็บนี้:</b> คนอื่นสามารถเปิดดูและใช้งานลิงก์ที่สร้างได้ตามปกติ<br>
-      • <b>เว็บตัวหลัก (หน้าสร้างลิงก์/แก้ไข/จัดการไฟล์):</b> ต้องกรอกอีเมลและรหัสยืนยันเจ้าของให้ตรงกันเท่านั้นจึงจะเข้าได้ (ไม่แสดงอีเมลหรือรหัสบนหน้าจอ)<br>
-      • <b>บล็อกการเปิดกล้อง &amp; ป้องกันทุกทาง:</b> ปิดกั้นการเข้าถึงกล้อง/ไมโครโฟน (`getUserMedia` / `enumerateDevices` / `MediaRecorder` / `showPicker`) และป้องกันการกด Inspect / ลัดคีย์บอร์ด / ดึงโค้ดโดยไม่ได้รับอนุญาต
-    </div>
-  </div>
-</div>
-
-<!-- ADVANCED SECURITY SETTINGS MODAL -->
-<div id="securityModal" class="modal-backdrop">
-  <div class="modal">
-    <div class="modal-head">
-      <span>🛡️ ตั้งค่าระบบป้องกันขั้นสูง &amp; ป้องกันลิงก์รั่ว</span>
-      <button onclick="closeModal('securityModal')">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="success-box">
-        <b>🛡️ ระบบป้องกันขั้นสูง (Owner Email Lock + Anti-Leak Guard):</b><br>
-        • ตรวจสอบการมีอยู่ของอีเมลเจ้าของในเครื่อง/เบราว์เซอร์ทุกครั้งที่เปิดลิงก์หรือสลับแท็บ<br>
-        • หากไม่ใช่อีเมลเจ้าของหรือเปิดในเครื่องอื่นที่ไม่ผ่านการยืนยัน ระบบจะเด้งหน้าแจ้งเตือน <b>"คุณไม่ใช่เจ้าของ"</b> และซ่อนเนื้อหาเว็บทันที<br>
-        • ป้องกันการกด Inspect / คัดลอก / ดึงลิงก์ตรงแบบไม่รับอนุญาตเมื่อเปิดโหมดป้องกันเข้มงวด
-      </div>
-
-      <div class="field-group">
-        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main);">
-          <input type="checkbox" id="secEnabledCheckbox" style="width:16px; height:16px; accent-color:var(--primary);" />
-          <span>เปิดใช้งานระบบป้องกันขั้นสูง (บังคับตรวจอีเมลเจ้าของก่อนเข้าเว็บ)</span>
-        </label>
-      </div>
-
-      <div class="field-group">
-        <label>อีเมลเจ้าของที่อนุญาต (Authorized Owner Email)</label>
-        <input type="email" id="secOwnerEmailInput" class="input-box" placeholder="bubii2076422528h@gmail.com" />
-      </div>
-
-      <div class="field-group">
-        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main);">
-          <input type="checkbox" id="secAutoScanDeviceCheckbox" style="width:16px; height:16px; accent-color:var(--primary);" />
-          <span>สแกนหาอีเมลในเครื่องอัตโนมัติ (Storage, Cookie, Account, แท็บอื่นในเบราว์เซอร์)</span>
-        </label>
-      </div>
-
-      <div class="field-group">
-        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main);">
-          <input type="checkbox" id="secStrictAntiLeakCheckbox" style="width:16px; height:16px; accent-color:var(--primary);" />
-          <span>โหมดกันลิงก์รั่วเข้มงวด (บล็อกคลิกขวา / ป้องกันการเปิดลิงก์ตรงหากไม่ผ่านการตรวจอีเมล)</span>
-        </label>
-      </div>
-
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn-primary" style="flex:1; justify-content:center;" onclick="saveSecurityConfigFromModal()">💾 บันทึก &amp; เปิดใช้ระบบป้องกัน</button>
-        <button class="btn-success" onclick="authorizeCurrentDeviceNow()">✅ ผูกอีเมลนี้กับเครื่องปัจจุบัน</button>
-      </div>
-    </div>
-  </div>
-</div>
-
 <input type="file" id="fileInput" style="display:none" />
 <input type="file" id="addAssetInput" style="display:none" multiple />
 <input type="file" id="backupImportInput" style="display:none" />
@@ -580,11 +380,10 @@ body.shared-mode iframe#previewFrame {
     <div class="logo" id="brandLogo">M7</div>
     <span id="brandTitle">M7 ค่าย</span>
     <span class="badge">CLOUD SHORT LINK</span>
+    <span id="ownerStatusBadge" class="owner-status-pill locked" onclick="openOwnerAuthModal()" style="cursor:pointer;">🔒 ยังไม่ยืนยันเจ้าของ</span>
   </div>
   <div class="top-actions">
-    <span id="guardHeaderBadge" class="guard-badge" title="สถานะระบบป้องกันหน้าเว็บหลัก">🔒 OWNER LOCK</span>
-    <button onclick="lockStudioNow()" id="lockNowBtn">🔒 ล็อกหน้าเว็บ</button>
-    <button onclick="openModal('securityModal')" id="securityBtn">🛡️ ความปลอดภัย</button>
+    <button onclick="openOwnerAuthModal()" id="ownerLockToggleBtn">🛡️ ยืนยันเจ้าของ</button>
     <button onclick="openModal('guiModal')">🎨 ตกแต่ง GUI</button>
     <button onclick="openModal('savedModal')">📂 ที่บันทึก (<span id="savedCount">0</span>)</button>
     <button onclick="openModal('accountModal')" id="accountBtn">👤 สมัครอีเมล</button>
@@ -678,6 +477,17 @@ body.shared-mode iframe#previewFrame {
       <iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin allow-downloads"></iframe>
     </div>
   </section>
+</div>
+
+<!-- Owner Verification & Lock Modal -->
+<div id="ownerAuthModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <span>🛡️ ยืนยันสิทธิ์เจ้าของเว็บหลัก</span>
+      <button onclick="closeOwnerAuthModal()">✕</button>
+    </div>
+    <div class="modal-body" id="ownerAuthModalBody"></div>
+  </div>
 </div>
 
 <!-- GUI Customizer Modal -->
@@ -777,7 +587,7 @@ body.shared-mode iframe#previewFrame {
       <div class="field-group">
         <label>โหมดสร้างลิงก์สั้น</label>
         <select id="linkEngineModeSelect" class="input-box">
-          <option value="cloud-short">☁️ ลิงก์คีย์สั้นซ่อนหลายชั้น (#k=รหัสคีย์สั้น — สั้นมาก ก๊อปวางง่าย)</option>
+          <option value="cloud-short">☁️ ลิงก์สั้น Cloud อัตโนมัติ (#g=รหัสสั้น — สั้นมาก เปิดข้ามเครื่องได้ทุกเครื่อง)</option>
           <option value="self-api">🔌 เชื่อมต่อ API / PHP ของเว็บคุณเอง (Custom Self-Hosted API)</option>
           <option value="embed-self">📦 ลิงก์ฝังโค้ดบีบอัดในตัว (#c=... — ไม่ง้อเน็ต/คลาวด์)</option>
         </select>
@@ -801,6 +611,201 @@ const memoryStorage = {};
 function safeGetItem(key) { try { return localStorage.getItem(key); } catch (e) { return memoryStorage[key] || null; } }
 function safeSetItem(key, val) { try { localStorage.setItem(key, val); } catch (e) { memoryStorage[key] = val; } }
 function safeRemoveItem(key) { try { localStorage.removeItem(key); } catch (e) { delete memoryStorage[key]; } }
+
+// =========================================================================
+// OWNER VERIFICATION & INTERACTION LOCK SYSTEM
+// =========================================================================
+const AUTHORIZED_OWNER_EMAIL = 'bubii2076422528h@gmail.com';
+const OWNER_SESSION_KEY = 'm7camp_owner_auth_v2';
+const OWNER_CODE_KEY = 'm7camp_owner_code_v2';
+const DEFAULT_OWNER_CODE = 'M7OWNER';
+
+function normalizeEmail(val) {
+  return String(val || '').trim().toLowerCase();
+}
+
+function getConfiguredOwnerCode() {
+  return (safeGetItem(OWNER_CODE_KEY) || DEFAULT_OWNER_CODE).trim();
+}
+
+function isOwnerAuthenticated() {
+  try {
+    const raw = safeGetItem(OWNER_SESSION_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.verified === true && normalizeEmail(parsed.email) === AUTHORIZED_OWNER_EMAIL;
+  } catch (e) {
+    return false;
+  }
+}
+
+function syncOwnerLockUI() {
+  const authed = isOwnerAuthenticated();
+  const badge = document.getElementById('ownerStatusBadge');
+  const toggleBtn = document.getElementById('ownerLockToggleBtn');
+
+  document.body.classList.toggle('owner-locked-readonly', !authed);
+
+  if (badge) {
+    if (authed) {
+      badge.className = 'owner-status-pill unlocked';
+      badge.textContent = '🔓 เจ้าของยืนยันแล้ว';
+    } else {
+      badge.className = 'owner-status-pill locked';
+      badge.textContent = '🔒 กดไม่ได้ (ต้องยืนยันเจ้าของ)';
+    }
+  }
+
+  if (toggleBtn) {
+    toggleBtn.textContent = authed ? '🔓 สิทธิ์เจ้าของ' : '🛡️ ยืนยันเจ้าของ';
+  }
+}
+
+function ensureOwnerAccess(actionLabel) {
+  if (isOwnerAuthenticated()) return true;
+  openOwnerAuthModal(actionLabel ? ('กรุณายืนยันอีเมลและรหัสเจ้าของก่อนใช้งาน: ' + actionLabel) : null);
+  return false;
+}
+
+function openOwnerAuthModal(alertMsg) {
+  const modal = document.getElementById('ownerAuthModal');
+  const body = document.getElementById('ownerAuthModalBody');
+  if (!modal || !body) return;
+
+  const authed = isOwnerAuthenticated();
+  const acc = getUserAccount();
+  const prefillEmail = (acc && acc.email) ? acc.email : '';
+  const currentCode = getConfiguredOwnerCode();
+
+  const alertHtml = alertMsg
+    ? '<div class="error-banner" style="max-width:100%; text-align:left; padding:10px 12px; font-size:12px;">' + escapeHtml(alertMsg) + '</div>'
+    : '';
+
+  if (authed) {
+    body.innerHTML =
+      alertHtml +
+      '<div class="success-box">' +
+      '<b>✅ ยืนยันตัวตนเจ้าของสำเร็จแล้ว</b><br>' +
+      'อีเมลเจ้าของ: <code>' + escapeHtml(AUTHORIZED_OWNER_EMAIL) + '</code><br>' +
+      'คุณสามารถกดปุ่ม สร้างโปรเจกต์ อัปโหลดไฟล์ แก้ไขโค้ด และสร้างลิงก์ได้ตามปกติทุกอย่างครับ' +
+      '</div>' +
+      '<div class="field-group">' +
+      '<label>รหัสยืนยันเจ้าของ (Owner Code)</label>' +
+      '<input type="text" id="newOwnerCodeInput" class="input-box" value="' + escapeHtml(currentCode) + '" />' +
+      '<button class="btn-info" style="justify-content:center;" onclick="updateOwnerCodeSetting()">💾 บันทึกรหัสยืนยันใหม่</button>' +
+      '</div>' +
+      '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+      '<button class="btn-primary" style="flex:1; justify-content:center;" onclick="closeOwnerAuthModal()">✅ ใช้งานเว็บไซต์ต่อ</button>' +
+      '<button class="btn-danger" onclick="lockOwnerSession()">🔒 ล็อกสิทธิ์ (ทดสอบโหมดคนอื่น)</button>' +
+      '</div>';
+  } else {
+    body.innerHTML =
+      alertHtml +
+      '<div class="info-box">' +
+      '<b>🔒 ระบบตรวจสอบสิทธิ์เจ้าของเว็บ</b><br>' +
+      '• หากยังไม่ได้ยืนยันอีเมลและรหัสเจ้าของ จะมองเห็นหน้าเว็บได้แต่ <b>ไม่สามารถกดปุ่มหรือใช้งานฟีเจอร์ต่างๆ ได้</b><br>' +
+      '• เมื่อกรอกอีเมลเจ้าของและรหัสยืนยันถูกต้อง จะปลดล็อกให้กดใช้งานได้ตามปกติทันที<br>' +
+      '• รหัสยืนยันเริ่มต้น: <code>' + escapeHtml(currentCode) + '</code>' +
+      '</div>' +
+      '<div class="field-group">' +
+      '<label for="authOwnerEmailInput">อีเมลเจ้าของ (Owner Email)</label>' +
+      '<input type="email" id="authOwnerEmailInput" class="input-box" value="' + escapeHtml(prefillEmail) + '" placeholder="กรอกอีเมลเจ้าของ" autocomplete="email" />' +
+      '</div>' +
+      '<div class="field-group">' +
+      '<label for="authOwnerCodeInput">รหัสยืนยันเจ้าของ (Owner Code)</label>' +
+      '<input type="password" id="authOwnerCodeInput" class="input-box" placeholder="กรอกรหัสยืนยัน (เริ่มต้น: ' + escapeHtml(currentCode) + ')" autocomplete="current-password" />' +
+      '</div>' +
+      '<button class="btn-success" style="justify-content:center; padding:11px; font-size:13px;" onclick="submitOwnerVerification()">' +
+      '🛡️ ยืนยันอีเมล & รหัสเจ้าของ (ปลดล็อกใช้งาน)' +
+      '</button>';
+  }
+
+  modal.classList.add('open');
+}
+
+function closeOwnerAuthModal() {
+  const modal = document.getElementById('ownerAuthModal');
+  if (modal) modal.classList.remove('open');
+}
+
+function submitOwnerVerification() {
+  const emailEl = document.getElementById('authOwnerEmailInput');
+  const codeEl = document.getElementById('authOwnerCodeInput');
+  const enteredEmail = normalizeEmail(emailEl ? emailEl.value : '');
+  const enteredCode = String(codeEl ? codeEl.value : '').trim();
+  const expectedCode = getConfiguredOwnerCode();
+
+  if (!enteredEmail || enteredEmail !== AUTHORIZED_OWNER_EMAIL) {
+    openOwnerAuthModal('❌ อีเมลไม่ถูกต้อง หรือคุณไม่ใช่เจ้าของเว็บ (ต้องเป็นอีเมลเจ้าของที่ได้รับอนุญาต)');
+    showToast('❌ อีเมลไม่ถูกต้อง');
+    return;
+  }
+
+  if (!enteredCode || enteredCode !== expectedCode) {
+    openOwnerAuthModal('❌ รหัสยืนยันไม่ถูกต้อง (รหัสเริ่มต้นคือ ' + expectedCode + ')');
+    showToast('❌ รหัสยืนยันไม่ถูกต้อง');
+    return;
+  }
+
+  safeSetItem(OWNER_SESSION_KEY, JSON.stringify({
+    verified: true,
+    email: AUTHORIZED_OWNER_EMAIL,
+    verifiedAt: new Date().toISOString()
+  }));
+
+  const existingAcc = getUserAccount() || {};
+  safeSetItem(ACCOUNT_KEY, JSON.stringify({
+    name: existingAcc.name || 'Owner M7',
+    email: AUTHORIZED_OWNER_EMAIL,
+    passHash: existingAcc.passHash || btoa(enteredCode),
+    createdAt: existingAcc.createdAt || new Date().toLocaleString('th-TH'),
+    lastSync: new Date().toLocaleString('th-TH')
+  }));
+
+  updateAccountUI();
+  syncOwnerLockUI();
+  closeOwnerAuthModal();
+  showToast('✅ ยืนยันอีเมลและรหัสเจ้าของสำเร็จ! กดใช้งานได้ตามปกติแล้วครับ');
+}
+
+function updateOwnerCodeSetting() {
+  if (!ensureOwnerAccess('เปลี่ยนรหัสยืนยันเจ้าของ')) return;
+  const codeEl = document.getElementById('newOwnerCodeInput');
+  const nextCode = String(codeEl ? codeEl.value : '').trim();
+  if (nextCode.length < 3) {
+    return alert('กรุณากรอกรหัสยืนยันอย่างน้อย 3 ตัวอักษรครับ');
+  }
+  safeSetItem(OWNER_CODE_KEY, nextCode);
+  showToast('✅ อัปเดตรหัสยืนยันเจ้าของเป็น "' + nextCode + '" แล้ว');
+  openOwnerAuthModal();
+}
+
+function lockOwnerSession() {
+  safeRemoveItem(OWNER_SESSION_KEY);
+  syncOwnerLockUI();
+  closeOwnerAuthModal();
+  showToast('🔒 ล็อกสิทธิ์แล้ว — ผู้ที่ยังไม่ยืนยันจะไม่สามารถกดปุ่มบนหน้าเว็บได้');
+}
+
+// Intercept any click inside locked areas so non-owners cannot trigger actions
+document.addEventListener('click', function(e) {
+  if (isOwnerAuthenticated()) return;
+  if (document.body.classList.contains('shared-mode')) return;
+  const target = e.target;
+  if (!target) return;
+
+  // Allow opening the owner auth modal so owner can verify
+  if (target.closest('#ownerAuthModal') || target.closest('#ownerLockToggleBtn') || target.closest('#ownerStatusBadge')) {
+    return;
+  }
+
+  const interactive = target.closest('button, a, input, select, textarea, [onclick]');
+  if (interactive) {
+    e.preventDefault();
+    e.stopPropagation();
+    showToast('🔒 คุณไม่มีสิทธิ์กดใช้งาน — กรุณายืนยันอีเมลและรหัสเจ้าของก่อน');
+  }
+}, true);
 
 let currentFiles = {};
 let selectedPath = null;
@@ -873,6 +878,7 @@ function applyGuiPrefs(prefs) {
 }
 
 function setGuiOption(key, val) {
+  if (!ensureOwnerAccess('ตกแต่ง GUI')) return;
   const prefs = loadGuiPrefs();
   prefs[key] = (key === 'radius' || key === 'fontSize') ? Number(val) : val;
   safeSetItem(GUI_PREFS_KEY, JSON.stringify(prefs));
@@ -880,6 +886,7 @@ function setGuiOption(key, val) {
 }
 
 function resetGuiSettings() {
+  if (!ensureOwnerAccess('รีเซ็ต GUI')) return;
   safeSetItem(GUI_PREFS_KEY, JSON.stringify(defaultGuiPrefs));
   applyGuiPrefs(defaultGuiPrefs);
   showToast('🔄 รีเซ็ตการตกแต่ง GUI เป็นค่าเริ่มต้นแล้ว');
@@ -896,421 +903,10 @@ document.getElementById('linkEngineModeSelect').addEventListener('change', funct
   document.getElementById('customApiGroup').style.display = e.target.value === 'self-api' ? 'flex' : 'none';
 });
 
-
-// =========================================================================
-// ADVANCED OWNER EMAIL GUARD, CAMERA BLOCKER & STUDIO-ONLY LOCK ENGINE
-// =========================================================================
-const DEFAULT_PROTECTED_OWNER_EMAIL = 'bubii2076422528h@gmail.com';
-const DEFAULT_PROTECTED_OWNER_CODE = '2076422528';
-const SECURITY_CONFIG_KEY = 'm7camp_owner_guard_config_v1';
-const DEVICE_VERIFIED_KEY = 'm7camp_device_owner_verified_v1';
-const DEVICE_CODE_VERIFIED_KEY = 'm7camp_device_owner_code_verified_v1';
-const STUDIO_SESSION_UNLOCK_KEY = 'm7camp_studio_session_unlocked_v1';
-const GUARD_CHANNEL_NAME = 'm7camp_owner_guard_channel_v1';
-
-const defaultSecurityConfig = {
-  enabled: true,
-  ownerEmail: DEFAULT_PROTECTED_OWNER_EMAIL,
-  ownerCode: DEFAULT_PROTECTED_OWNER_CODE,
-  autoScanDevice: false,
-  strictAntiLeak: true,
-  blockCamera: true
-};
-
-let guardAuthorizedSession = false;
-let guardChannel = null;
-let pendingGeneratedLinkUrl = '';
-
-function normalizeEmail(email) {
-  return String(email || '').trim().toLowerCase();
-}
-
-function normalizeCode(code) {
-  return String(code || '').trim();
-}
-
-function isGeneratedShareHash() {
-  const rawHash = String(window.location.hash || '').split('&')[0].split('?')[0];
-  return (
-    rawHash.startsWith('#k=') ||
-    rawHash.startsWith('#g=') ||
-    rawHash.startsWith('#s=') ||
-    rawHash.startsWith('#c=') ||
-    rawHash.startsWith('#share=') ||
-    rawHash.startsWith('#project=')
-  );
-}
-
-// Block camera & media capture devices across all entry paths
-(function installCameraAndMediaBlocker() {
-  function denyMedia(reason) {
-    return Promise.reject(new DOMException(reason || 'Camera access is blocked by M7 Guard', 'NotAllowedError'));
-  }
-
-  try {
-    if (navigator.mediaDevices) {
-      navigator.mediaDevices.getUserMedia = function() {
-        return denyMedia('การเปิดกล้องหรือไมโครโฟนถูกปิดกั้นโดยระบบความปลอดภัย M7');
-      };
-      navigator.mediaDevices.getDisplayMedia = function() {
-        return denyMedia('การบันทึก/แชร์หน้าจอถูกปิดกั้นโดยระบบความปลอดภัย M7');
-      };
-      navigator.mediaDevices.enumerateDevices = function() {
-        return Promise.resolve([]);
-      };
-    }
-  } catch (e) {}
-
-  try {
-    navigator.getUserMedia = function(c, s, err) {
-      if (typeof err === 'function') err(new DOMException('Camera blocked', 'NotAllowedError'));
-    };
-    navigator.webkitGetUserMedia = navigator.getUserMedia;
-    navigator.mozGetUserMedia = navigator.getUserMedia;
-  } catch (e) {}
-
-  try {
-    if (window.MediaRecorder) {
-      window.MediaRecorder.prototype.start = function() {
-        throw new DOMException('MediaRecorder blocked by M7 Guard', 'NotAllowedError');
-      };
-    }
-  } catch (e) {}
-
-  try {
-    HTMLInputElement.prototype.showPicker = function() {
-      if (this.type === 'file' && this.hasAttribute('capture')) {
-        throw new DOMException('Camera picker blocked by M7 Guard', 'NotAllowedError');
-      }
-      return HTMLElement.prototype.click.call(this);
-    };
-  } catch (e) {}
-
-  document.addEventListener('change', function(ev) {
-    const t = ev.target;
-    if (t && t.tagName === 'INPUT' && t.type === 'file' && t.hasAttribute('capture')) {
-      t.value = '';
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
-      alert('🚫 ระบบป้องกันไม่ให้เปิดกล้องผ่านช่องอัปโหลดไฟล์ครับ');
-    }
-  }, true);
-})();
-
-function loadSecurityConfig() {
-  try {
-    const raw = safeGetItem(SECURITY_CONFIG_KEY);
-    if (!raw) return Object.assign({}, defaultSecurityConfig);
-    const parsed = JSON.parse(raw);
-    return Object.assign({}, defaultSecurityConfig, parsed || {}, {
-      enabled: true,
-      ownerEmail: normalizeEmail((parsed && parsed.ownerEmail) || DEFAULT_PROTECTED_OWNER_EMAIL) || DEFAULT_PROTECTED_OWNER_EMAIL,
-      ownerCode: normalizeCode((parsed && parsed.ownerCode) || DEFAULT_PROTECTED_OWNER_CODE) || DEFAULT_PROTECTED_OWNER_CODE,
-      blockCamera: true
-    });
-  } catch (e) {
-    return Object.assign({}, defaultSecurityConfig);
-  }
-}
-
-function saveSecurityConfig(cfg) {
-  const cleanCfg = {
-    enabled: true,
-    ownerEmail: normalizeEmail(cfg.ownerEmail) || DEFAULT_PROTECTED_OWNER_EMAIL,
-    ownerCode: normalizeCode(cfg.ownerCode) || DEFAULT_PROTECTED_OWNER_CODE,
-    autoScanDevice: false,
-    strictAntiLeak: cfg.strictAntiLeak !== false,
-    blockCamera: true
-  };
-  safeSetItem(SECURITY_CONFIG_KEY, JSON.stringify(cleanCfg));
-  updateGuardHeaderBadge();
-  return cleanCfg;
-}
-
-function updateGuardHeaderBadge() {
-  const badge = document.getElementById('guardHeaderBadge');
-  if (!badge) return;
-  badge.className = guardAuthorizedSession ? 'guard-badge active' : 'guard-badge';
-  badge.textContent = guardAuthorizedSession ? '🛡️ OWNER UNLOCKED' : '🔒 OWNER LOCK';
-  badge.title = 'ระบบป้องกันหน้าเว็บหลัก (ต้องกรอกอีเมล + รหัสยืนยัน)';
-}
-
-function getDeviceVerifiedEmail() {
-  try {
-    const sessVer = normalizeEmail(window.sessionStorage ? sessionStorage.getItem(DEVICE_VERIFIED_KEY) : '');
-    if (sessVer) return sessVer;
-  } catch (e) {}
-  return '';
-}
-
-function getDeviceVerifiedCode() {
-  try {
-    const sessCode = normalizeCode(window.sessionStorage ? sessionStorage.getItem(DEVICE_CODE_VERIFIED_KEY) : '');
-    if (sessCode) return sessCode;
-  } catch (e) {}
-  return '';
-}
-
-function setDeviceVerifiedCredentials(email, code) {
-  const cleanEmail = normalizeEmail(email);
-  const cleanCode = normalizeCode(code);
-  try {
-    if (window.sessionStorage) {
-      if (cleanEmail) sessionStorage.setItem(DEVICE_VERIFIED_KEY, cleanEmail);
-      if (cleanCode) sessionStorage.setItem(DEVICE_CODE_VERIFIED_KEY, cleanCode);
-      sessionStorage.setItem(STUDIO_SESSION_UNLOCK_KEY, '1');
-    }
-  } catch (e) {}
-}
-
-function clearStudioSessionUnlock() {
-  guardAuthorizedSession = false;
-  try {
-    if (window.sessionStorage) {
-      sessionStorage.removeItem(DEVICE_VERIFIED_KEY);
-      sessionStorage.removeItem(DEVICE_CODE_VERIFIED_KEY);
-      sessionStorage.removeItem(STUDIO_SESSION_UNLOCK_KEY);
-    }
-  } catch (e) {}
-}
-
-function isStudioSessionUnlocked(expectedEmail, expectedCode) {
-  try {
-    if (!window.sessionStorage) return false;
-    const flag = sessionStorage.getItem(STUDIO_SESSION_UNLOCK_KEY);
-    const vEmail = normalizeEmail(sessionStorage.getItem(DEVICE_VERIFIED_KEY));
-    const vCode = normalizeCode(sessionStorage.getItem(DEVICE_CODE_VERIFIED_KEY));
-    return flag === '1' && vEmail === normalizeEmail(expectedEmail) && vCode === normalizeCode(expectedCode);
-  } catch (e) {
-    return false;
-  }
-}
-
-function showOwnerLockScreen(customMessage) {
-  const overlay = document.getElementById('ownerLockOverlay');
-  const pill = document.getElementById('guardStatusPill');
-  const heading = document.getElementById('guardHeading');
-  const desc = document.getElementById('guardDesc');
-  const detectedEl = document.getElementById('guardDetectedInfo');
-
-  heading.textContent = 'ยืนยันสิทธิ์เจ้าของเว็บหลัก';
-  pill.className = 'guard-status-pill';
-  pill.textContent = '🔒 คุณไม่ใช่เจ้าของ — กรุณากรอกอีเมลและรหัสยืนยัน';
-  desc.innerHTML = 'หน้าสร้างลิงก์หลักของ <b>M7 ค่าย</b> ป้องกันการเข้าถึงโดยไม่ได้รับอนุญาต<br>' +
-    'กรุณากรอก <b>อีเมลเจ้าของ</b> และ <b>รหัสยืนยัน</b> ให้ถูกต้องเพื่อเข้าใช้งานอัตโนมัติ';
-
-  if (detectedEl) {
-    detectedEl.style.color = '#f87171';
-    detectedEl.textContent = customMessage || 'สถานะ: ยังไม่ได้ยืนยันตัวตนเจ้าของ — กรุณากรอกอีเมลและรหัสยืนยันให้ถูกต้อง';
-  }
-
-  const frame = document.getElementById('previewFrame');
-  if (frame && !isGeneratedShareHash()) {
-    try { frame.src = 'about:blank'; } catch (e) {}
-  }
-
-  overlay.classList.add('active');
-
-  setTimeout(function() {
-    const emailInput = document.getElementById('guardUnlockInput');
-    if (emailInput && document.activeElement !== document.getElementById('guardCodeInput')) {
-      try { emailInput.focus(); } catch (e) {}
-    }
-  }, 60);
-}
-
-function hideOwnerLockScreen() {
-  const overlay = document.getElementById('ownerLockOverlay');
-  if (overlay) overlay.classList.remove('active');
-}
-
-function enforceOwnerGuard(options) {
-  const opts = options || {};
-  const cfg = loadSecurityConfig();
-  updateGuardHeaderBadge();
-
-  if (isGeneratedShareHash()) {
-    return true;
-  }
-
-  const expectedEmail = normalizeEmail(cfg.ownerEmail) || DEFAULT_PROTECTED_OWNER_EMAIL;
-  const expectedCode = normalizeCode(cfg.ownerCode) || DEFAULT_PROTECTED_OWNER_CODE;
-
-  if (guardAuthorizedSession && isStudioSessionUnlocked(expectedEmail, expectedCode)) {
-    hideOwnerLockScreen();
-    if (opts.onAuthorized) opts.onAuthorized();
-    return true;
-  }
-
-  guardAuthorizedSession = false;
-  showOwnerLockScreen(opts.message || '');
-  return false;
-}
-
-function verifyOwnerEmailOnDevice() {
-  const cfg = loadSecurityConfig();
-  const expectedEmail = normalizeEmail(cfg.ownerEmail) || DEFAULT_PROTECTED_OWNER_EMAIL;
-  const expectedCode = normalizeCode(cfg.ownerCode) || DEFAULT_PROTECTED_OWNER_CODE;
-
-  const emailEl = document.getElementById('guardUnlockInput');
-  const codeEl = document.getElementById('guardCodeInput');
-  const enteredEmail = normalizeEmail(emailEl ? emailEl.value : '');
-  const enteredCode = normalizeCode(codeEl ? codeEl.value : '');
-
-  if (!enteredEmail || !enteredCode) {
-    showOwnerLockScreen('สถานะ: คุณไม่ใช่เจ้าของ — กรุณากรอกทั้งอีเมลและรหัสยืนยันให้ครบถ้วน');
-    if (!enteredEmail && emailEl) emailEl.focus();
-    else if (!enteredCode && codeEl) codeEl.focus();
-    return;
-  }
-
-  if (enteredEmail !== expectedEmail || enteredCode !== expectedCode) {
-    if (codeEl) codeEl.value = '';
-    showOwnerLockScreen('สถานะ: คุณไม่ใช่เจ้าของ — อีเมลหรือรหัสยืนยันไม่ถูกต้อง');
-    if (emailEl) emailEl.focus();
-    return;
-  }
-
-  setDeviceVerifiedCredentials(expectedEmail, expectedCode);
-  guardAuthorizedSession = true;
-  updateGuardHeaderBadge();
-  hideOwnerLockScreen();
-
-  if (emailEl) emailEl.value = '';
-  if (codeEl) codeEl.value = '';
-
-  showToast('🛡️ ยืนยันเจ้าของสำเร็จ! กำลังเข้าสู่หน้าสร้างลิงก์อัตโนมัติ...');
-
-  if (Object.keys(currentFiles).length === 0) {
-    createStarterProject();
-  } else {
-    activateWorkspace();
-    if (!pendingGeneratedLinkUrl) {
-      saveAndGeneratePublicLink(true);
-    }
-  }
-}
-
-function rejectUnauthorizedAccess() {
-  clearStudioSessionUnlock();
-  updateGuardHeaderBadge();
-  const emailEl = document.getElementById('guardUnlockInput');
-  const codeEl = document.getElementById('guardCodeInput');
-  if (emailEl) emailEl.value = '';
-  if (codeEl) codeEl.value = '';
-  showOwnerLockScreen('🚫 คุณไม่ใช่เจ้าของ — ระบบบล็อกการเข้าถึงหน้าเว็บหลักเรียบร้อยแล้ว');
-  showToast('🚫 คุณไม่ใช่เจ้าของ — ปฏิเสธการเข้าถึงหน้าเว็บหลัก');
-}
-
-function lockStudioNow() {
-  clearStudioSessionUnlock();
-  updateGuardHeaderBadge();
-  showOwnerLockScreen('🔒 ล็อกหน้าเว็บหลักแล้ว — กรุณากรอกอีเมลและรหัสยืนยันเพื่อเข้าใช้งาน');
-  showToast('🔒 ล็อกหน้าเว็บหลักเรียบร้อย');
-}
-
-function openSecurityModal() {
-  if (!enforceOwnerGuard({ message: 'สถานะ: ต้องยืนยันอีเมลและรหัสยืนยันเจ้าของก่อนเปิดตั้งค่าความปลอดภัย' })) {
-    return;
-  }
-  const cfg = loadSecurityConfig();
-  document.getElementById('secEnabledCheckbox').checked = true;
-  document.getElementById('secOwnerEmailInput').value = cfg.ownerEmail || DEFAULT_PROTECTED_OWNER_EMAIL;
-  document.getElementById('secAutoScanDeviceCheckbox').checked = false;
-  document.getElementById('secStrictAntiLeakCheckbox').checked = cfg.strictAntiLeak !== false;
-  document.getElementById('securityModal').classList.add('open');
-}
-
-function saveSecurityConfigFromModal() {
-  if (!enforceOwnerGuard()) return;
-  const ownerEmail = normalizeEmail(document.getElementById('secOwnerEmailInput').value) || DEFAULT_PROTECTED_OWNER_EMAIL;
-  const strictAntiLeak = document.getElementById('secStrictAntiLeakCheckbox').checked;
-  const currentCfg = loadSecurityConfig();
-
-  saveSecurityConfig({
-    enabled: true,
-    ownerEmail: ownerEmail,
-    ownerCode: currentCfg.ownerCode || DEFAULT_PROTECTED_OWNER_CODE,
-    autoScanDevice: false,
-    strictAntiLeak: strictAntiLeak,
-    blockCamera: true
-  });
-
-  closeModal('securityModal');
-  showToast('🛡️ บันทึกระบบป้องกันหน้าเว็บหลักเรียบร้อย');
-}
-
-function authorizeCurrentDeviceNow() {
-  const cfg = loadSecurityConfig();
-  const ownerEmail = normalizeEmail(document.getElementById('secOwnerEmailInput').value) || DEFAULT_PROTECTED_OWNER_EMAIL;
-  const ownerCode = normalizeCode(cfg.ownerCode) || DEFAULT_PROTECTED_OWNER_CODE;
-  setDeviceVerifiedCredentials(ownerEmail, ownerCode);
-  guardAuthorizedSession = true;
-  updateGuardHeaderBadge();
-  hideOwnerLockScreen();
-  closeModal('securityModal');
-  showToast('✅ ยืนยันสิทธิ์เซสชันนี้เรียบร้อยแล้ว');
-}
-
-// Intercept clicks on any main studio action buttons/controls when not in a generated share link
-document.addEventListener('click', function(e) {
-  if (isGeneratedShareHash()) return;
-  const lockOverlay = document.getElementById('ownerLockOverlay');
-  if (lockOverlay && lockOverlay.contains(e.target)) return;
-
-  const cfg = loadSecurityConfig();
-  const expectedEmail = normalizeEmail(cfg.ownerEmail) || DEFAULT_PROTECTED_OWNER_EMAIL;
-  const expectedCode = normalizeCode(cfg.ownerCode) || DEFAULT_PROTECTED_OWNER_CODE;
-
-  if (!guardAuthorizedSession || !isStudioSessionUnlocked(expectedEmail, expectedCode)) {
-    e.preventDefault();
-    e.stopPropagation();
-    e.stopImmediatePropagation();
-    showOwnerLockScreen('สถานะ: คุณไม่ใช่เจ้าของ — กรุณากรอกอีเมลและรหัสยืนยันก่อนใช้งาน');
-  }
-}, true);
-
-document.addEventListener('contextmenu', function(e) {
-  if (isGeneratedShareHash()) return;
-  const cfg = loadSecurityConfig();
-  if (cfg.strictAntiLeak) {
-    e.preventDefault();
-    if (!guardAuthorizedSession) {
-      showOwnerLockScreen('สถานะ: ป้องกันการคลิกขวา/ตรวจสอบโค้ด — กรุณากรอกอีเมลและรหัสยืนยัน');
-    }
-  }
-}, true);
-
-document.addEventListener('keydown', function(e) {
-  if (isGeneratedShareHash()) return;
-  const cfg = loadSecurityConfig();
-  if (cfg.strictAntiLeak) {
-    const isDevToolsShortcut =
-      e.key === 'F12' ||
-      (e.ctrlKey && e.shiftKey && ['I', 'J', 'C', 'i', 'j', 'c'].includes(e.key)) ||
-      (e.metaKey && e.altKey && ['I', 'J', 'C', 'i', 'j', 'c'].includes(e.key)) ||
-      (e.ctrlKey && ['u', 'U', 's', 'S'].includes(e.key)) ||
-      (e.metaKey && ['u', 'U', 's', 'S'].includes(e.key));
-    if (isDevToolsShortcut) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (!guardAuthorizedSession) {
-        showOwnerLockScreen('สถานะ: ป้องกันการกดปุ่มลัดดูโค้ด — กรุณากรอกอีเมลและรหัสยืนยัน');
-      }
-    }
-  }
-}, true);
-
-window.addEventListener('hashchange', function() {
-  if (!isGeneratedShareHash()) {
-    enforceOwnerGuard({ message: 'สถานะ: กรุณากรอกอีเมลและรหัสยืนยันเพื่อเข้าใช้งานหน้าเว็บหลัก' });
-  }
-});
-
 window.addEventListener('DOMContentLoaded', async function() {
   applyGuiPrefs(loadGuiPrefs());
   updateAccountUI();
-  updateGuardHeaderBadge();
+  syncOwnerLockUI();
   await refreshSavedCount();
 
   document.getElementById('customBaseUrlInput').value = safeGetItem(CUSTOM_BASE_KEY) || '';
@@ -1325,27 +921,19 @@ window.addEventListener('DOMContentLoaded', async function() {
 
   const rawHash = window.location.hash || '';
   const cleanHash = rawHash.split('&')[0].split('?')[0];
-  if (cleanHash.startsWith('#k=')) {
-    await loadFromStealthShortKey(cleanHash.slice(3));
-    return;
-  } else if (cleanHash.startsWith('#g=')) {
+  if (cleanHash.startsWith('#g=')) {
     await loadFromCloudShortCode(cleanHash.slice(3));
-    return;
   } else if (cleanHash.startsWith('#s=')) {
     await loadFromShortSlug(cleanHash.slice(3));
-    return;
   } else if (cleanHash.startsWith('#c=')) {
     await loadFromCompressedHash(cleanHash.slice(3));
-    return;
   } else if (cleanHash.startsWith('#share=')) {
     await loadFromPublicShareHash(cleanHash.slice(7));
-    return;
   } else if (cleanHash.startsWith('#project=')) {
     await loadFromLocalProject(cleanHash.slice(9));
-    return;
+  } else if (!isOwnerAuthenticated()) {
+    openOwnerAuthModal();
   }
-
-  enforceOwnerGuard({ message: 'สถานะ: กรุณากรอกอีเมลและรหัสยืนยันเพื่อเข้าใช้งานหน้าสร้างลิงก์' });
 });
 
 function showLoading(show, text, errorMsg) {
@@ -1371,6 +959,8 @@ function clearHashAndOpenEditor() {
   try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
   document.body.classList.remove('shared-mode');
   showLoading(false);
+  syncOwnerLockUI();
+  if (!isOwnerAuthenticated()) openOwnerAuthModal();
 }
 
 function showToast(msg) {
@@ -1382,15 +972,16 @@ function showToast(msg) {
 }
 
 function openModal(id) {
+  if (!ensureOwnerAccess('เปิดเมนู')) return;
   if (id === 'savedModal') renderSavedList();
   if (id === 'accountModal') renderAccountModal();
   if (id === 'guiModal') applyGuiPrefs(loadGuiPrefs());
-  if (id === 'securityModal') { openSecurityModal(); return; }
   document.getElementById(id).classList.add('open');
 }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 function switchTab(tabName) {
+  if (!ensureOwnerAccess('สลับแท็บ')) return;
   document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.tab === tabName); });
   document.querySelectorAll('.pane').forEach(function(p) { p.classList.remove('active'); });
   document.getElementById('pane-' + tabName).classList.add('active');
@@ -1573,8 +1164,6 @@ function pureJsInflateRaw(src) {
   return new TextDecoder().decode(new Uint8Array(out));
 }
 function pureJsInflateRawBytes(src) {
-  const str = pureJsInflateRaw(src);
-  // If binary data is needed, decode raw bytes directly:
   let pos = 0, bitBuf = 0, bitCnt = 0;
   function readBits(n) {
     while (bitCnt < n) { bitBuf |= src[pos++] << bitCnt; bitCnt += 8; }
@@ -1665,128 +1254,820 @@ function pureJsInflateRawBytes(src) {
 }
 
 // =========================================================================
-// SHORT KEY VAULT & STEALTH KEY-SHARD ENGINE (#k=<short-key>)
+// CROSS-DEVICE CLOUD SHORT LINK ENGINE (CORS-Verified Multi-Provider)
 // =========================================================================
-const KEY_VAULT_STORAGE_KEY = 'm7camp_stealth_key_vault_v1';
+async function uploadToCrossDeviceCloud(payloadObj) {
+  const rawJson = JSON.stringify(payloadObj);
+  const compressedStr = await compressCompactPayload(rawJson);
 
-function loadKeyVault() {
   try {
-    const raw = safeGetItem(KEY_VAULT_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch (e) {
-    return {};
-  }
+    const res2 = await fetch('https://bytebin.lucko.me/post', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      body: compressedStr
+    });
+    if (res2.ok) {
+      const data2 = await res2.json();
+      if (data2 && data2.key) {
+        return '2' + data2.key;
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const form = new URLSearchParams();
+    form.append('content', compressedStr);
+    form.append('expiry_days', '365');
+    const res3 = await fetch('https://dpaste.com/api/v2/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: form.toString()
+    });
+    if (res3.ok) {
+      const textUrl = (await res3.text()).trim();
+      const idMatch3 = textUrl.match(/dpaste\.com\/([A-Za-z0-9]+)/);
+      if (idMatch3 && idMatch3[1]) {
+        return '3' + idMatch3[1];
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const res4 = await fetch('https://paste.rs/', {
+      method: 'POST',
+      body: compressedStr
+    });
+    if (res4.ok) {
+      const url4 = (await res4.text()).trim();
+      const idMatch4 = url4.match(/paste\.rs\/([A-Za-z0-9._-]+)/);
+      if (idMatch4 && idMatch4[1]) {
+        return '4' + idMatch4[1];
+      }
+    }
+  } catch (e) {}
+
+  return null;
 }
 
-function saveKeyVault(vault) {
-  safeSetItem(KEY_VAULT_STORAGE_KEY, JSON.stringify(vault));
-}
+async function fetchFromCrossDeviceCloud(cloudCode) {
+  const clean = (cloudCode || '').trim();
+  if (!clean || clean.length < 2) throw new Error('รหัสลิงก์สั้นไม่ถูกต้อง');
+  const provider = clean.charAt(0);
+  const remoteId = clean.slice(1);
+  let compressedStr = '';
 
-function generateCompactKey(len) {
-  const alphabet = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const targetLen = len || 6;
-  let out = '';
-  const buf = new Uint8Array(targetLen);
-  if (window.crypto && window.crypto.getRandomValues) {
-    window.crypto.getRandomValues(buf);
-    for (let i = 0; i < targetLen; i++) out += alphabet[buf[i] % alphabet.length];
+  if (provider === '1') {
+    const res = await fetch('https://jsonblob.com/api/jsonBlob/' + encodeURIComponent(remoteId), {
+      headers: { 'Accept': 'application/json' }
+    });
+    if (!res.ok) throw new Error('ไม่พบข้อมูลลิงก์บนคลาวด์ หรือลิงก์ถูกลบแล้ว');
+    const obj = await res.json();
+    compressedStr = obj && obj.d ? obj.d : '';
+  } else if (provider === '2') {
+    const res = await fetch('https://bytebin.lucko.me/' + encodeURIComponent(remoteId));
+    if (!res.ok) throw new Error('ไม่พบข้อมูลลิงก์บนคลาวด์ หรือลิงก์ถูกลบแล้ว');
+    compressedStr = (await res.text()).trim();
+  } else if (provider === '3') {
+    const res = await fetch('https://dpaste.com/' + encodeURIComponent(remoteId) + '.txt');
+    if (!res.ok) throw new Error('ไม่พบข้อมูลลิงก์บนคลาวด์ หรือลิงก์ถูกลบแล้ว');
+    compressedStr = (await res.text()).trim();
+  } else if (provider === '4') {
+    const res = await fetch('https://paste.rs/' + encodeURIComponent(remoteId));
+    if (!res.ok) throw new Error('ไม่พบข้อมูลลิงก์บนคลาวด์ หรือลิงก์ถูกลบแล้ว');
+    compressedStr = (await res.text()).trim();
   } else {
-    for (let i = 0; i < targetLen; i++) out += alphabet[Math.floor(Math.random() * alphabet.length)];
+    throw new Error('รูปแบบรหัสลิงก์ไม่รองรับ');
   }
-  return out;
+
+  if (!compressedStr) throw new Error('ข้อมูลหน้าเว็บว่างเปล่า');
+  const jsonStr = await decompressCompactPayload(compressedStr);
+  return JSON.parse(jsonStr);
 }
 
-// Split payload into multi-part hidden shards & bind under a single short key
-function buildStealthKeyBundle(payloadObj, shortKey) {
-  const serialized = JSON.stringify(payloadObj);
-  const shardCount = 4;
-  const chunkSize = Math.max(1, Math.ceil(serialized.length / shardCount));
-  const shards = [];
-  for (let i = 0; i < shardCount; i++) {
-    const slice = serialized.slice(i * chunkSize, (i + 1) * chunkSize);
-    if (slice) {
-      shards.push({
-        slot: i + 1,
-        sig: generateCompactKey(4),
-        part: slice
-      });
+// Backward-compatible LZ decoder for legacy #share= links
+const LZUri = (function() {
+  const keyStrUriSafe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";
+  const baseReverseDic = {};
+  function getBaseValue(alphabet, character) {
+    if (!baseReverseDic[alphabet]) {
+      baseReverseDic[alphabet] = {};
+      for (let i = 0; i < alphabet.length; i++) baseReverseDic[alphabet][alphabet.charAt(i)] = i;
+    }
+    return baseReverseDic[alphabet][character];
+  }
+  function _decompress(length, resetValue, getNextValue) {
+    let dictionary = [], next, enlargeIn = 4, dictSize = 4, numBits = 3, entry = "", result = [], i, w, bits, resb, maxpower, power, c,
+        data = { val: getNextValue(0), position: resetValue, index: 1 };
+    for (i = 0; i < 3; i += 1) dictionary[i] = i;
+    bits = 0; maxpower = Math.pow(2, 2); power = 1;
+    while (power != maxpower) {
+      resb = data.val & data.position; data.position >>= 1;
+      if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
+      bits |= (resb > 0 ? 1 : 0) * power; power <<= 1;
+    }
+    switch (next = bits) {
+      case 0:
+        bits = 0; maxpower = Math.pow(2, 8); power = 1;
+        while (power != maxpower) {
+          resb = data.val & data.position; data.position >>= 1;
+          if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
+          bits |= (resb > 0 ? 1 : 0) * power; power <<= 1;
+        }
+        c = String.fromCharCode(bits); break;
+      case 1:
+        bits = 0; maxpower = Math.pow(2, 16); power = 1;
+        while (power != maxpower) {
+          resb = data.val & data.position; data.position >>= 1;
+          if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
+          bits |= (resb > 0 ? 1 : 0) * power; power <<= 1;
+        }
+        c = String.fromCharCode(bits); break;
+      case 2: return "";
+    }
+    dictionary[3] = c; w = c; result.push(c);
+    while (true) {
+      if (data.index > length) return "";
+      bits = 0; maxpower = Math.pow(2, numBits); power = 1;
+      while (power != maxpower) {
+        resb = data.val & data.position; data.position >>= 1;
+        if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
+        bits |= (resb > 0 ? 1 : 0) * power; power <<= 1;
+      }
+      switch (c = bits) {
+        case 0:
+          bits = 0; maxpower = Math.pow(2, 8); power = 1;
+          while (power != maxpower) {
+            resb = data.val & data.position; data.position >>= 1;
+            if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
+            bits |= (resb > 0 ? 1 : 0) * power; power <<= 1;
+          }
+          dictionary[dictSize++] = String.fromCharCode(bits); c = dictSize - 1; enlargeIn--; break;
+        case 1:
+          bits = 0; maxpower = Math.pow(2, 16); power = 1;
+          while (power != maxpower) {
+            resb = data.val & data.position; data.position >>= 1;
+            if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
+            bits |= (resb > 0 ? 1 : 0) * power; power <<= 1;
+          }
+          dictionary[dictSize++] = String.fromCharCode(bits); c = dictSize - 1; enlargeIn--; break;
+        case 2: return result.join('');
+      }
+      if (enlargeIn == 0) { enlargeIn = Math.pow(2, numBits); numBits++; }
+      if (dictionary[c]) { entry = dictionary[c]; }
+      else { if (c === dictSize) entry = w + w.charAt(0); else return null; }
+      result.push(entry);
+      dictionary[dictSize++] = w + entry.charAt(0);
+      enlargeIn--;
+      w = entry;
+      if (enlargeIn == 0) { enlargeIn = Math.pow(2, numBits); numBits++; }
     }
   }
+  function _compress(uncompressed, bitsPerChar, getCharFromInt) {
+    if (uncompressed == null) return "";
+    let i, value, context_dictionary = {}, context_dictionaryToCreate = {}, context_c = "", context_wc = "", context_w = "",
+        context_enlargeIn = 2, context_dictSize = 3, context_numBits = 2, context_data = [], context_data_val = 0, context_data_position = 0, ii;
+    for (ii = 0; ii < uncompressed.length; ii += 1) {
+      context_c = uncompressed.charAt(ii);
+      if (!Object.prototype.hasOwnProperty.call(context_dictionary, context_c)) {
+        context_dictionary[context_c] = context_dictSize++;
+        context_dictionaryToCreate[context_c] = true;
+      }
+      context_wc = context_w + context_c;
+      if (Object.prototype.hasOwnProperty.call(context_dictionary, context_wc)) {
+        context_w = context_wc;
+      } else {
+        if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
+          if (context_w.charCodeAt(0) < 256) {
+            for (i = 0; i < context_numBits; i++) {
+              context_data_val = (context_data_val << 1);
+              if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+              else { context_data_position++; }
+            }
+            value = context_w.charCodeAt(0);
+            for (i = 0; i < 8; i++) {
+              context_data_val = (context_data_val << 1) | (value & 1);
+              if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+              else { context_data_position++; }
+              value = value >> 1;
+            }
+          } else {
+            value = 1;
+            for (i = 0; i < context_numBits; i++) {
+              context_data_val = (context_data_val << 1) | value;
+              if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+              else { context_data_position++; }
+              value = 0;
+            }
+            value = context_w.charCodeAt(0);
+            for (i = 0; i < 16; i++) {
+              context_data_val = (context_data_val << 1) | (value & 1);
+              if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+              else { context_data_position++; }
+              value = value >> 1;
+            }
+          }
+          context_enlargeIn--;
+          if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
+          delete context_dictionaryToCreate[context_w];
+        } else {
+          value = context_dictionary[context_w];
+          for (i = 0; i < context_numBits; i++) {
+            context_data_val = (context_data_val << 1) | (value & 1);
+            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+            else { context_data_position++; }
+            value = value >> 1;
+          }
+        }
+        context_enlargeIn--;
+        if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
+        context_dictionary[context_wc] = context_dictSize++;
+        context_w = String(context_c);
+      }
+    }
+    if (context_w !== "") {
+      if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
+        if (context_w.charCodeAt(0) < 256) {
+          for (i = 0; i < context_numBits; i++) {
+            context_data_val = (context_data_val << 1);
+            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+            else { context_data_position++; }
+          }
+          value = context_w.charCodeAt(0);
+          for (i = 0; i < 8; i++) {
+            context_data_val = (context_data_val << 1) | (value & 1);
+            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+            else { context_data_position++; }
+            value = value >> 1;
+          }
+        } else {
+          value = 1;
+          for (i = 0; i < context_numBits; i++) {
+            context_data_val = (context_data_val << 1) | value;
+            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+            else { context_data_position++; }
+            value = 0;
+          }
+          value = context_w.charCodeAt(0);
+          for (i = 0; i < 16; i++) {
+            context_data_val = (context_data_val << 1) | (value & 1);
+            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+            else { context_data_position++; }
+            value = value >> 1;
+          }
+        }
+        context_enlargeIn--;
+        if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
+        delete context_dictionaryToCreate[context_w];
+      } else {
+        value = context_dictionary[context_w];
+        for (i = 0; i < context_numBits; i++) {
+          context_data_val = (context_data_val << 1) | (value & 1);
+          if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+          else { context_data_position++; }
+          value = value >> 1;
+        }
+      }
+      context_enlargeIn--;
+      if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
+    }
+    value = 2;
+    for (i = 0; i < context_numBits; i++) {
+      context_data_val = (context_data_val << 1) | (value & 1);
+      if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+      else { context_data_position++; }
+      value = value >> 1;
+    }
+    while (true) {
+      context_data_val = (context_data_val << 1);
+      if (context_data_position == bitsPerChar - 1) { context_data.push(getCharFromInt(context_data_val)); break; }
+      else context_data_position++;
+    }
+    return context_data.join('');
+  }
   return {
-    k: shortKey,
-    shards: shards,
-    createdAt: Date.now()
+    compressToEncodedURIComponent: function(input) {
+      if (input == null) return "";
+      return _compress(input, 6, function(a) { return keyStrUriSafe.charAt(a); });
+    },
+    decompressFromEncodedURIComponent: function(input) {
+      if (!input) return null;
+      input = input.replace(/ /g, "+");
+      return _decompress(input.length, 32, function(index) { return getBaseValue(keyStrUriSafe, input.charAt(index)); });
+    }
+  };
+})();
+
+function bufferToBase64Url(uint8) {
+  let bin = '';
+  for (let i = 0; i < uint8.length; i++) bin += String.fromCharCode(uint8[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function base64UrlToBuffer(b64url) {
+  let b64 = b64url.replace(/[^A-Za-z0-9\-_]/g, '').replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+async function createStarterProject() {
+  if (!ensureOwnerAccess('สร้างโปรเจกต์ตัวอย่าง')) return;
+  currentProjectName = 'm7-project';
+  currentProjectId = 'proj-' + Date.now();
+  currentShortSlug = generateShortSlug();
+  currentCloudCode = null;
+  currentFiles = {
+    'index.html': {
+      text: '<!DOCTYPE html>\n<html lang="th">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <title>M7 ค่าย — หน้าเว็บตัวอย่าง</title>\n  <link rel="stylesheet" href="style.css" />\n</head>\n<body>\n  <div class="card">\n    <h1>M7 ค่าย พร้อมรัน 🚀</h1>\n    <p>ลิงก์สั้นเปิดข้ามมือถือได้ทุกเครื่อง พร้อมตั้งเวลาหมดอายุ</p>\n    <button id="testBtn">ทดสอบการทำงาน</button>\n    <div id="out"></div>\n  </div>\n  <script src="app.js"></' + 'script>\n</body>\n</html>',
+      mime: 'text/html',
+      isBinary: false
+    },
+    'style.css': {
+      text: 'body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0f172a; color: #f8fafc; font-family: sans-serif; padding: 20px; }\n.card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 28px; max-width: 440px; width: 100%; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }\nbutton { margin-top: 14px; padding: 10px 18px; border: 0; border-radius: 8px; background: #10b981; color: #022c22; font-weight: 700; cursor: pointer; }\n#out { margin-top: 12px; color: #38bdf8; font-weight: 600; }',
+      mime: 'text/css',
+      isBinary: false
+    },
+    'app.js': {
+      text: 'let n = 0;\ndocument.getElementById("testBtn").addEventListener("click", function() { n++; document.getElementById("out").textContent = "M7 ค่าย ทำงานสำเร็จ ครั้งที่ " + n; });',
+      mime: 'application/javascript',
+      isBinary: false
+    }
+  };
+  activateWorkspace();
+  await saveAndGeneratePublicLink(false);
+}
+
+function triggerFilePick() { if (!ensureOwnerAccess('อัปโหลด ZIP/HTML')) return; const inp = document.getElementById('fileInput'); inp.value = ''; inp.click(); }
+document.getElementById('fileInput').addEventListener('change', async function(e) { const file = e.target.files[0]; if (file) await processUploadedFile(file); });
+
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover', function(e) { e.preventDefault(); });
+dropZone.addEventListener('drop', async function(e) { e.preventDefault(); if (!ensureOwnerAccess('ลากวางไฟล์')) return; if (e.dataTransfer.files.length) await processUploadedFile(e.dataTransfer.files[0]); });
+
+async function processUploadedFile(file) {
+  if (!ensureOwnerAccess('อัปโหลดไฟล์')) return;
+  showToast('⏳ กำลังแตกไฟล์และสร้างลิงก์สั้นข้ามเครื่อง...');
+  currentProjectName = file.name.replace(/\.[^/.]+$/, '') || 'm7-web';
+  currentProjectId = 'proj-' + Date.now();
+  currentShortSlug = generateShortSlug();
+  currentCloudCode = null;
+  currentFiles = {};
+  try {
+    if (file.name.toLowerCase().endsWith('.zip')) {
+      const buf = await file.arrayBuffer();
+      currentFiles = await extractZipBuffer(buf);
+    } else {
+      const text = await file.text();
+      const fname = file.name.toLowerCase().endsWith('.html') || file.name.toLowerCase().endsWith('.htm') ? file.name : 'index.html';
+      currentFiles[fname] = { text: text, mime: getMimeType(fname), isBinary: false };
+    }
+    if (Object.keys(currentFiles).length === 0) return showToast('❌ ไม่พบไฟล์ภายใน ZIP');
+    activateWorkspace();
+    await saveAndGeneratePublicLink(false);
+  } catch (err) {
+    alert('เกิดข้อผิดพลาดในการอ่านไฟล์: ' + err.message);
+  }
+}
+
+async function extractZipBuffer(arrayBuffer) {
+  const view = new DataView(arrayBuffer);
+  const bytes = new Uint8Array(arrayBuffer);
+  let eocdOffset = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
+  }
+  if (eocdOffset === -1) throw new Error('ไฟล์ ZIP ไม่สมบูรณ์');
+  const totalEntries = view.getUint16(eocdOffset + 10, true);
+  let cdOffset = view.getUint32(eocdOffset + 16, true);
+  const rawEntries = [];
+  for (let i = 0; i < totalEntries; i++) {
+    if (view.getUint32(cdOffset, true) !== 0x02014b50) break;
+    const method = view.getUint16(cdOffset + 10, true);
+    const compSize = view.getUint32(cdOffset + 20, true);
+    const nameLen = view.getUint16(cdOffset + 28, true);
+    const extraLen = view.getUint16(cdOffset + 30, true);
+    const commentLen = view.getUint16(cdOffset + 32, true);
+    const localHeaderOffset = view.getUint32(cdOffset + 42, true);
+    const fileName = new TextDecoder().decode(bytes.slice(cdOffset + 46, cdOffset + 46 + nameLen));
+    cdOffset += 46 + nameLen + extraLen + commentLen;
+    if (fileName.endsWith('/') || fileName.startsWith('__MACOSX') || fileName.includes('/.')) continue;
+    const lNameLen = view.getUint16(localHeaderOffset + 26, true);
+    const lExtraLen = view.getUint16(localHeaderOffset + 28, true);
+    const dataStart = localHeaderOffset + 30 + lNameLen + lExtraLen;
+    const compData = bytes.slice(dataStart, dataStart + compSize);
+    let fileBytes;
+    if (method === 0) { fileBytes = compData; }
+    else if (method === 8) {
+      if ('DecompressionStream' in window) {
+        try {
+          const ds = new DecompressionStream('deflate-raw');
+          const writer = ds.writable.getWriter();
+          writer.write(compData);
+          writer.close();
+          fileBytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+        } catch (e) {
+          fileBytes = pureJsInflateRawBytes(compData);
+        }
+      } else {
+        fileBytes = pureJsInflateRawBytes(compData);
+      }
+    } else { continue; }
+    rawEntries.push({ fileName: fileName, fileBytes: fileBytes });
+  }
+  const firstSlash = rawEntries[0] && rawEntries[0].fileName.indexOf('/');
+  const prefix = (firstSlash > 0 && rawEntries.every(function(e) { return e.fileName.startsWith(rawEntries[0].fileName.slice(0, firstSlash + 1)); })) ? rawEntries[0].fileName.slice(0, firstSlash + 1) : '';
+  const result = {};
+  for (let i = 0; i < rawEntries.length; i++) {
+    const cleanName = rawEntries[i].fileName.slice(prefix.length);
+    if (!cleanName) continue;
+    const mime = getMimeType(cleanName);
+    const isBinary = !mime.startsWith('text/') && mime !== 'application/javascript' && mime !== 'application/json' && mime !== 'image/svg+xml';
+    if (isBinary) { result[cleanName] = { dataUrl: 'data:' + mime + ';base64,' + uint8ToBase64(rawEntries[i].fileBytes), mime: mime, isBinary: true }; }
+    else { result[cleanName] = { text: new TextDecoder().decode(rawEntries[i].fileBytes), mime: mime, isBinary: false }; }
+  }
+  return result;
+}
+
+function uint8ToBase64(u8) { let bin = ''; for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]); return btoa(bin); }
+function getMimeType(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  const map = { html: 'text/html', htm: 'text/html', css: 'text/css', js: 'application/javascript', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', ico: 'image/x-icon', txt: 'text/plain' };
+  return map[ext] || 'text/plain';
+}
+
+function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+function activateWorkspace() {
+  if (!ensureOwnerAccess('เปิดพื้นที่ทำงาน')) return;
+  document.getElementById('emptyState').classList.add('hidden');
+  document.getElementById('linkBar').classList.add('active');
+  renderFileList();
+  const keys = Object.keys(currentFiles);
+  if (!selectedPath || !currentFiles[selectedPath]) {
+    const entry = keys.find(function(k) { return k.toLowerCase() === 'index.html'; }) || keys.find(function(k) { return k.endsWith('.html'); }) || keys[0];
+    if (entry) selectFile(entry);
+  } else { selectFile(selectedPath); }
+  runActiveFileNow();
+}
+
+function renderFileList() {
+  const list = document.getElementById('fileList');
+  list.innerHTML = '';
+  const keys = Object.keys(currentFiles);
+  document.getElementById('mobileFileCount').textContent = keys.length;
+  keys.forEach(function(path) {
+    const row = document.createElement('div');
+    row.className = 'file-row' + (path === selectedPath ? ' selected' : '');
+    const btn = document.createElement('button');
+    btn.className = 'file-item';
+    const icon = currentFiles[path].isBinary ? '🖼️' : '📄';
+    btn.innerHTML = '<span>' + icon + '</span> <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(path) + '</span>';
+    btn.onclick = function() { selectFile(path); };
+    const actions = document.createElement('div');
+    actions.className = 'file-mini-actions';
+    const renBtn = document.createElement('button');
+    renBtn.className = 'file-mini-btn';
+    renBtn.title = 'เปลี่ยนชื่อไฟล์';
+    renBtn.textContent = '✏️';
+    renBtn.onclick = function(e) { e.stopPropagation(); renameFileByPath(path); };
+    const delBtn = document.createElement('button');
+    delBtn.className = 'file-mini-btn del';
+    delBtn.title = 'ลบไฟล์';
+    delBtn.textContent = '🗑️';
+    delBtn.onclick = function(e) { e.stopPropagation(); deleteFileByPath(path); };
+    actions.appendChild(renBtn);
+    actions.appendChild(delBtn);
+    row.appendChild(btn);
+    row.appendChild(actions);
+    list.appendChild(row);
+  });
+}
+
+function selectFile(path) {
+  if (isEditing) toggleEditMode(false);
+  selectedPath = path;
+  renderFileList();
+  const file = currentFiles[path];
+  if (!file) return;
+  document.getElementById('currentFileName').textContent = path;
+  document.getElementById('renameFileBtn').style.display = 'inline-flex';
+  document.getElementById('duplicateFileBtn').style.display = 'inline-flex';
+  const viewer = document.getElementById('codeViewer');
+  if (file.isBinary) {
+    viewer.innerHTML = '<div style="text-align:center;padding:20px;"><p style="color:#94a3b8;margin-bottom:12px;">ไฟล์รูปภาพ / ไบนารี (' + escapeHtml(file.mime) + ')</p><img src="' + file.dataUrl + '" style="max-width:100%;max-height:300px;border-radius:8px;border:1px solid #334155;"/></div>';
+    document.getElementById('editToggleBtn').style.display = 'none';
+  } else {
+    viewer.textContent = file.text || '';
+    document.getElementById('editToggleBtn').style.display = 'inline-flex';
+  }
+}
+
+function toggleEditMode(forceState) {
+  if (!ensureOwnerAccess('แก้ไขโค้ด')) return;
+  if (!selectedPath || !currentFiles[selectedPath] || currentFiles[selectedPath].isBinary) return;
+  isEditing = typeof forceState === 'boolean' ? forceState : !isEditing;
+  const viewer = document.getElementById('codeViewer');
+  const editor = document.getElementById('codeEditor');
+  const editBtn = document.getElementById('editToggleBtn');
+  const runBtn = document.getElementById('runEditedBtn');
+  if (isEditing) {
+    editor.value = currentFiles[selectedPath].text || '';
+    viewer.style.display = 'none';
+    editor.style.display = 'block';
+    editBtn.textContent = 'ยกเลิก';
+    runBtn.style.display = 'inline-flex';
+    editor.focus();
+  } else {
+    viewer.style.display = 'block';
+    editor.style.display = 'none';
+    editBtn.textContent = '✏️ แก้ไขโค้ด';
+    runBtn.style.display = 'none';
+  }
+}
+
+async function applyEditedCode() {
+  if (!ensureOwnerAccess('บันทึกโค้ด')) return;
+  if (!selectedPath || !currentFiles[selectedPath]) return;
+  currentFiles[selectedPath].text = document.getElementById('codeEditor').value;
+  toggleEditMode(false);
+  selectFile(selectedPath);
+  runActiveFileNow();
+  await saveAndGeneratePublicLink(false);
+  if (window.innerWidth < 900) switchTab('preview');
+}
+
+function createNewFile(suggestedName) {
+  if (!ensureOwnerAccess('สร้างไฟล์ใหม่')) return;
+  let defaultName = suggestedName || '';
+  if (defaultName && currentFiles[defaultName]) {
+    const ext = defaultName.includes('.') ? '.' + defaultName.split('.').pop() : '';
+    const base = ext ? defaultName.slice(0, -ext.length) : defaultName;
+    defaultName = base + '-' + (Object.keys(currentFiles).length + 1) + ext;
+  }
+  const name = prompt('ตั้งชื่อไฟล์ใหม่ (เช่น page2.html, style.css, app.js):', defaultName);
+  if (!name || !name.trim()) return;
+  const clean = name.trim();
+  if (currentFiles[clean]) return alert('มีไฟล์ชื่อนี้อยู่แล้วครับ');
+  let starterText = '/* ไฟล์ใหม่ */\n';
+  if (clean.endsWith('.html')) { starterText = '<!DOCTYPE html>\n<html lang="th">\n<head>\n  <meta charset="UTF-8" />\n  <title>' + clean + '</title>\n</head>\n<body>\n  <h1>' + clean + '</h1>\n</body>\n</html>'; }
+  else if (clean.endsWith('.js')) { starterText = 'console.log("' + clean + ' loaded");\n'; }
+  currentFiles[clean] = { text: starterText, mime: getMimeType(clean), isBinary: false };
+  selectFile(clean);
+  toggleEditMode(true);
+  saveAndGeneratePublicLink(true);
+  showToast('✅ สร้างไฟล์ ' + clean + ' เรียบร้อย');
+}
+
+function renameSelectedFile() { if (selectedPath) renameFileByPath(selectedPath); }
+function renameFileByPath(oldPath) {
+  if (!ensureOwnerAccess('เปลี่ยนชื่อไฟล์')) return;
+  const nextName = prompt('เปลี่ยนชื่อไฟล์เป็น:', oldPath);
+  if (!nextName) return;
+  const clean = nextName.trim();
+  if (!clean || clean === oldPath) return;
+  if (currentFiles[clean]) return alert('มีไฟล์ชื่อนี้อยู่แล้วครับ');
+  const oldObj = currentFiles[oldPath];
+  const nextObj = Object.assign({}, oldObj, { mime: getMimeType(clean) });
+  delete currentFiles[oldPath];
+  currentFiles[clean] = nextObj;
+  if (selectedPath === oldPath) selectedPath = clean;
+  renderFileList();
+  selectFile(selectedPath);
+  runActiveFileNow();
+  saveAndGeneratePublicLink(true);
+  showToast('✏️ เปลี่ยนชื่อเป็น ' + clean + ' แล้ว');
+}
+
+function duplicateSelectedFile() {
+  if (!ensureOwnerAccess('ทำสำเนาไฟล์')) return;
+  if (!selectedPath || !currentFiles[selectedPath]) return;
+  const ext = selectedPath.includes('.') ? '.' + selectedPath.split('.').pop() : '';
+  const base = ext ? selectedPath.slice(0, -ext.length) : selectedPath;
+  const copyName = base + '-copy' + ext;
+  currentFiles[copyName] = Object.assign({}, currentFiles[selectedPath]);
+  selectFile(copyName);
+  saveAndGeneratePublicLink(true);
+  showToast('📑 ทำสำเนาเป็น ' + copyName + ' แล้ว');
+}
+
+function deleteFileByPath(path) {
+  if (!ensureOwnerAccess('ลบไฟล์')) return;
+  if (Object.keys(currentFiles).length <= 1) return alert('ต้องเหลือไฟล์อย่างน้อย 1 ไฟล์ในโปรเจกต์ครับ');
+  if (!confirm('ต้องการลบไฟล์ "' + path + '" ใช่หรือไม่?')) return;
+  delete currentFiles[path];
+  if (selectedPath === path) selectedPath = Object.keys(currentFiles)[0] || null;
+  renderFileList();
+  if (selectedPath) selectFile(selectedPath);
+  runActiveFileNow();
+  saveAndGeneratePublicLink(true);
+  showToast('🗑️ ลบไฟล์ ' + path + ' แล้ว');
+}
+
+function triggerAddAssets() { if (!ensureOwnerAccess('แนบไฟล์')) return; const inp = document.getElementById('addAssetInput'); inp.value = ''; inp.click(); }
+document.getElementById('addAssetInput').addEventListener('change', async function(e) {
+  if (!ensureOwnerAccess('แนบไฟล์')) return;
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const name = file.name;
+    const mime = getMimeType(name);
+    const isBinary = !mime.startsWith('text/') && mime !== 'application/javascript' && mime !== 'application/json' && mime !== 'image/svg+xml';
+    if (isBinary) { const dataUrl = await readFileAsDataUrl(file); currentFiles[name] = { dataUrl: dataUrl, mime: mime, isBinary: true }; }
+    else { const text = await file.text(); currentFiles[name] = { text: text, mime: mime, isBinary: false }; }
+  }
+  renderFileList();
+  runActiveFileNow();
+  await saveAndGeneratePublicLink(true);
+  showToast('📎 เพิ่มไฟล์เข้าโปรเจกต์ ' + files.length + ' ไฟล์แล้ว');
+});
+
+function readFileAsDataUrl(file) {
+  return new Promise(function(resolve, reject) { const reader = new FileReader(); reader.onload = function() { resolve(reader.result); }; reader.onerror = reject; reader.readAsDataURL(file); });
+}
+
+function renameProjectPrompt() {
+  if (!ensureOwnerAccess('เปลี่ยนชื่อโปรเจกต์')) return;
+  const nextName = prompt('ตั้งชื่อโปรเจกต์:', currentProjectName);
+  if (!nextName || !nextName.trim()) return;
+  currentProjectName = nextName.trim();
+  saveAndGeneratePublicLink(true);
+  showToast('🏷️ อัปเดตชื่อโปรเจกต์เป็น "' + currentProjectName + '" แล้ว');
+}
+
+function normalizeAssetPath(p) {
+  return String(p || '').split('?')[0].split('#')[0].replace(/^(\.\.\/)+/, '').replace(/^\.\//, '').replace(/^\/+/, '').trim();
+}
+
+function resolveFileEntry(filesMap, rawRef) {
+  if (!rawRef) return null;
+  var clean = normalizeAssetPath(rawRef);
+  if (!clean) return null;
+  if (filesMap[clean]) return { key: clean, file: filesMap[clean] };
+  var lower = clean.toLowerCase();
+  var keys = Object.keys(filesMap);
+  for (var i = 0; i < keys.length; i++) {
+    if (normalizeAssetPath(keys[i]).toLowerCase() === lower) return { key: keys[i], file: filesMap[keys[i]] };
+  }
+  var baseName = lower.split('/').pop();
+  if (baseName) {
+    for (var j = 0; j < keys.length; j++) {
+      if (keys[j].toLowerCase().split('/').pop() === baseName) return { key: keys[j], file: filesMap[keys[j]] };
+    }
+  }
+  return null;
+}
+
+function buildBundledHtml(filesMap, targetHtmlKey) {
+  var keys = Object.keys(filesMap);
+  var htmlKey = (targetHtmlKey && filesMap[targetHtmlKey]) ? targetHtmlKey : null;
+  if (!htmlKey) {
+    if (selectedPath && selectedPath.toLowerCase().endsWith('.html') && filesMap[selectedPath]) {
+      htmlKey = selectedPath;
+    } else {
+      htmlKey = keys.find(function(k) { return k.toLowerCase() === 'index.html'; })
+             || keys.find(function(k) { return k.toLowerCase().endsWith('/index.html'); })
+             || keys.find(function(k) { return k.toLowerCase().endsWith('.html'); });
+    }
+  }
+  if (!htmlKey) {
+    var cssAll = keys.filter(function(k) { return k.toLowerCase().endsWith('.css'); }).map(function(k) { return filesMap[k].text || ''; }).join('\n');
+    var jsAll = keys.filter(function(k) { return k.toLowerCase().endsWith('.js'); }).map(function(k) { return filesMap[k].text || ''; }).join('\n');
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + cssAll + '</style></head><body><div id="app"></div><script>' + jsAll + '</' + 'script></body></html>';
+  }
+
+  var html = filesMap[htmlKey].text || '';
+  var usedKeys = {};
+  usedKeys[htmlKey] = true;
+
+  html = html.replace(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/gi, function(fullTag, href) {
+    if (/^(https?:|data:|blob:|\/\/)/i.test(href)) return fullTag;
+    var found = resolveFileEntry(filesMap, href);
+    if (!found) return fullTag;
+    usedKeys[found.key] = true;
+    if (!found.file.isBinary && (found.key.toLowerCase().endsWith('.css') || /stylesheet/i.test(fullTag))) {
+      var cssText = found.file.text || '';
+      cssText = cssText.replace(/url\(\s*["']?([^"')]+)["']?\s*\)/gi, function(m, u) {
+        if (/^(https?:|data:|blob:|#)/i.test(u)) return m;
+        var asset = resolveFileEntry(filesMap, u);
+        if (asset && asset.file.isBinary && asset.file.dataUrl) return 'url("' + asset.file.dataUrl + '")';
+        return m;
+      });
+      return '<style>\n' + cssText + '\n</' + 'style>';
+    }
+    if (found.file.isBinary && found.file.dataUrl) {
+      return fullTag.replace(href, found.file.dataUrl);
+    }
+    return fullTag;
+  });
+
+  html = html.replace(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>\s*<\/script>/gi, function(fullTag, src) {
+    if (/^(https?:|data:|blob:|\/\/)/i.test(src)) return fullTag;
+    var found = resolveFileEntry(filesMap, src);
+    if (!found || found.file.isBinary) return fullTag;
+    usedKeys[found.key] = true;
+    var safeJs = (found.file.text || '').replace(/<\/script>/gi, '<\\/script>');
+    return '<script>\n' + safeJs + '\n</' + 'script>';
+  });
+
+  keys.forEach(function(path) {
+    if (path === htmlKey) return;
+    var f = filesMap[path];
+    var cleanP = normalizeAssetPath(path);
+    var baseP = cleanP.split('/').pop();
+    var cands = [path, cleanP, './' + cleanP, baseP].filter(function(v, i, arr) { return v && arr.indexOf(v) === i; });
+    if (f.isBinary && f.dataUrl) {
+      cands.forEach(function(cand) {
+        while (html.indexOf('"' + cand + '"') !== -1) {
+          html = html.split('"' + cand + '"').join('"' + f.dataUrl + '"');
+        }
+        while (html.indexOf("'" + cand + "'") !== -1) {
+          html = html.split("'" + cand + "'").join("'" + f.dataUrl + "'");
+        }
+      });
+    } else if (!usedKeys[path] && path.toLowerCase().endsWith('.css')) {
+      if (html.indexOf('</head>') !== -1) html = html.replace('</head>', '<style>\n' + (f.text || '') + '\n</' + 'style>\n</head>');
+    } else if (!usedKeys[path] && path.toLowerCase().endsWith('.js')) {
+      var safeJs2 = (f.text || '').replace(/<\/script>/gi, '<\\/script>');
+      if (html.indexOf('</body>') !== -1) html = html.replace('</body>', '<script>\n' + safeJs2 + '\n</' + 'script>\n</body>');
+    }
+  });
+
+  return html;
+}
+
+var _activeFrameBlobUrl = null;
+function runActiveFileNow(overrideHtmlKey) {
+  var bundled = buildBundledHtml(currentFiles, overrideHtmlKey);
+  var frame = document.getElementById('previewFrame');
+  try {
+    if (_activeFrameBlobUrl) { try { URL.revokeObjectURL(_activeFrameBlobUrl); } catch (e) {} }
+    var blob = new Blob([bundled], { type: 'text/html;charset=utf-8' });
+    _activeFrameBlobUrl = URL.createObjectURL(blob);
+    frame.removeAttribute('srcdoc');
+    frame.src = _activeFrameBlobUrl;
+  } catch (err) {
+    frame.removeAttribute('src');
+    frame.srcdoc = bundled;
+  }
+}
+
+function downloadStandaloneHtml() {
+  if (!ensureOwnerAccess('ดาวน์โหลด HTML')) return;
+  if (Object.keys(currentFiles).length === 0) return showToast('กรุณาอัปโหลดไฟล์ก่อน');
+  const blob = new Blob([buildBundledHtml(currentFiles)], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = currentProjectName + '-live.html';
+  a.click();
+  showToast('📥 ดาวน์โหลดไฟล์เว็บพร้อมรันเรียบร้อย!');
+}
+
+function openInNewTab() {
+  const url = document.getElementById('shareUrlInput').value;
+  if (url && url.startsWith('http')) {
+    window.open(url, '_blank');
+  } else {
+    const blob = new Blob([buildBundledHtml(currentFiles)], { type: 'text/html;charset=utf-8' });
+    if (lastLiveBlobUrl) try { URL.revokeObjectURL(lastLiveBlobUrl); } catch (e) {}
+    lastLiveBlobUrl = URL.createObjectURL(blob);
+    window.open(lastLiveBlobUrl, '_blank');
+  }
+}
+
+function getCreatorMeta() {
+  const acc = getUserAccount();
+  return {
+    email: acc && acc.email ? acc.email : AUTHORIZED_OWNER_EMAIL,
+    name: acc && acc.name ? acc.name : 'M7 ค่าย',
+    syncedAt: new Date().toISOString()
   };
 }
 
-function assembleStealthKeyBundle(bundle) {
-  if (!bundle) throw new Error('ไม่พบข้อมูลคีย์ที่ซ่อนไว้');
-  if (Array.isArray(bundle.shards) && bundle.shards.length > 0) {
-    const ordered = bundle.shards.slice().sort(function(a, b) { return Number(a.slot) - Number(b.slot); });
-    const combined = ordered.map(function(s) { return s.part || ''; }).join('');
-    return JSON.parse(combined);
-  }
-  if (bundle.payload) {
-    return typeof bundle.payload === 'string' ? JSON.parse(bundle.payload) : bundle.payload;
-  }
-  throw new Error('รูปแบบข้อมูลคีย์ไม่ถูกต้อง');
+function getEffectiveBaseUrl() {
+  const customBase = (safeGetItem(CUSTOM_BASE_KEY) || '').trim();
+  if (customBase && customBase.startsWith('http')) return customBase.split('#')[0];
+  if (window.location.origin && window.location.origin !== 'null') return window.location.origin + window.location.pathname;
+  return window.location.href.split('#')[0];
 }
 
-async function storeStealthShortKey(shortKey, payloadObj) {
-  const vault = loadKeyVault();
-  const stealthBundle = buildStealthKeyBundle(payloadObj, shortKey);
-  vault[shortKey] = stealthBundle;
-  saveKeyVault(vault);
-  return shortKey;
-}
-
-async function resolveStealthShortKey(shortKey) {
-  const cleanKey = String(shortKey || '').trim();
-  if (!cleanKey) throw new Error('ไม่พบรหัสคีย์');
-
-  const vault = loadKeyVault();
-  if (vault[cleanKey]) {
-    return assembleStealthKeyBundle(vault[cleanKey]);
-  }
-
-  const localProj = await getProjectBySlug(cleanKey);
-  if (localProj && localProj.files) {
-    return {
-      n: localProj.name,
-      f: localProj.files,
-      e: localProj.expiresAt || 0,
-      m: localProj.expiryMode || 'perm'
-    };
-  }
-
-  throw new Error('ไม่พบข้อมูลคีย์ "' + cleanKey + '" ในเครื่องนี้');
-}
-
-async function loadFromStealthShortKey(shortKey) {
-  if (!isGeneratedShareHash() && !enforceOwnerGuard()) { showLoading(false); return; }
-  showLoading(true, '🔑 กำลังถอดคีย์ที่ซ่อนไว้...');
-  try {
-    const data = await resolveStealthShortKey(shortKey);
-    if (!data || !data.f) throw new Error('ข้อมูลคีย์ไม่ถูกต้อง');
-    if (isLinkExpired(data.e)) {
-      throw new Error('⏰ ลิงก์นี้หมดอายุการใช้งานแล้ว (ครบกำหนด ' + formatExpiryDate(data.e) + ')');
-    }
-    currentShortSlug = shortKey;
-    currentProjectName = data.n || 'm7-web';
-    currentFiles = data.f || {};
-    applyLoadedOwnerInfo(data);
-    document.body.classList.add('shared-mode');
-    runActiveFileNow();
-    showLoading(false);
-  } catch (e) {
-    showLoading(true, '', '❌ ' + e.message);
+async function onExpiryChanged() {
+  if (!ensureOwnerAccess('ตั้งเวลาหมดอายุ')) return;
+  if (Object.keys(currentFiles).length > 0) {
+    await saveAndGeneratePublicLink(false);
   }
 }
 
+// =========================================================================
+// MAIN SAVE & SHORT LINK GENERATOR (Cross-Device Cloud #g= + Expiry)
+// =========================================================================
 async function saveAndGeneratePublicLink(silent) {
+  if (!ensureOwnerAccess('บันทึกและสร้างลิงก์')) return;
   if (Object.keys(currentFiles).length === 0) return;
   if (!currentProjectId) currentProjectId = 'proj-' + Date.now();
-  if (!currentShortSlug || currentShortSlug.length > 8) currentShortSlug = generateCompactKey(6);
+  if (!currentShortSlug) currentShortSlug = generateShortSlug();
 
   const updateBtn = document.getElementById('updateLinkBtn');
   const urlInput = document.getElementById('shareUrlInput');
@@ -1795,34 +2076,69 @@ async function saveAndGeneratePublicLink(silent) {
   const expiresAt = computeExpiryTimestamp(expiryMode);
 
   updateBtn.disabled = true;
-  urlInput.value = '⏳ กำลังซ่อนคีย์และสร้างลิงก์สั้น...';
+  urlInput.value = '⏳ กำลังซิงก์ขึ้นคลาวด์และสร้างลิงก์สั้น...';
 
   const baseUrl = getEffectiveBaseUrl();
-  const shortKey = currentShortSlug;
-  const secCfg = loadSecurityConfig();
+  const engineMode = safeGetItem(LINK_MODE_KEY) || 'cloud-short';
+  const customApiUrl = (safeGetItem(CUSTOM_API_KEY) || '').trim();
+  let shareUrl = '';
 
   const payloadObj = {
     n: currentProjectName,
     f: currentFiles,
     e: expiresAt,
     m: expiryMode,
-    o: getCreatorMeta().name,
-    g: secCfg.enabled ? 1 : 0,
-    oe: secCfg.ownerEmail
+    o: getCreatorMeta().name
   };
 
-  await storeStealthShortKey(shortKey, payloadObj);
+  if (engineMode === 'self-api' && customApiUrl && customApiUrl.startsWith('http')) {
+    try {
+      const res = await fetch(customApiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slug: currentShortSlug,
+          id: currentProjectId,
+          name: currentProjectName,
+          files: currentFiles,
+          html: buildBundledHtml(currentFiles),
+          expiryMode: expiryMode,
+          expiresAt: expiresAt,
+          owner: getCreatorMeta()
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.url) {
+          shareUrl = data.url;
+          modeTag.className = 'link-mode-tag tag-cloud';
+          modeTag.textContent = '⚡ ลิงก์สั้นเว็บคุณ (' + getExpiryLabel(expiryMode) + ')';
+        }
+      }
+    } catch (e) {}
+  }
 
-  const shareUrl = baseUrl + '#k=' + shortKey;
-  currentCloudCode = shortKey;
+  if (!shareUrl && engineMode !== 'embed-self') {
+    const cloudCode = await uploadToCrossDeviceCloud(payloadObj);
+    if (cloudCode) {
+      currentCloudCode = cloudCode;
+      shareUrl = baseUrl + '#g=' + cloudCode;
+      modeTag.className = 'link-mode-tag tag-cloud';
+      modeTag.textContent = '☁️ ลิงก์สั้นเปิดได้ทุกเครื่อง (' + getExpiryLabel(expiryMode) + ')';
+    }
+  }
 
-  modeTag.className = 'link-mode-tag tag-cloud';
-  modeTag.textContent = '🔑 ลิงก์คีย์สั้นซ่อน 4 ชั้น (' + getExpiryLabel(expiryMode) + ')';
+  if (!shareUrl) {
+    const compressed = await compressCompactPayload(JSON.stringify(payloadObj));
+    shareUrl = baseUrl + '#c=' + compressed;
+    modeTag.className = 'link-mode-tag tag-public';
+    modeTag.textContent = '📦 ลิงก์ฝังโค้ดบีบอัด (' + getExpiryLabel(expiryMode) + ')';
+  }
 
   const record = {
     id: currentProjectId,
-    slug: shortKey,
-    cloudCode: shortKey,
+    slug: currentShortSlug,
+    cloudCode: currentCloudCode,
     name: currentProjectName,
     files: currentFiles,
     shareUrl: shareUrl,
@@ -1844,7 +2160,7 @@ async function saveAndGeneratePublicLink(silent) {
   } catch (e) {}
 
   if (!silent) {
-    showToast('🔑 สร้างลิงก์คีย์สั้นสำเร็จ! ก๊อปปี้และวางง่าย (' + getExpiryLabel(expiryMode) + ')');
+    showToast('✅ สร้างลิงก์สั้นสำเร็จ! เปิดบนมือถือเครื่องอื่นได้ทันที (' + getExpiryLabel(expiryMode) + ')');
   }
 }
 
@@ -1874,7 +2190,6 @@ function applyLoadedOwnerInfo(data) {
 
 // Load by Cross-Device Cloud Short Code (#g=...)
 async function loadFromCloudShortCode(cloudCode) {
-  if (!isGeneratedShareHash() && !enforceOwnerGuard()) { showLoading(false); return; }
   showLoading(true, '☁️ กำลังเปิดหน้าเว็บ M7 ค่าย...');
   try {
     const data = await fetchFromCrossDeviceCloud(cloudCode);
@@ -1896,7 +2211,6 @@ async function loadFromCloudShortCode(cloudCode) {
 
 // Load by Local Short Slug (#s=xxxxxx)
 async function loadFromShortSlug(slug) {
-  if (!isGeneratedShareHash() && !enforceOwnerGuard()) { showLoading(false); return; }
   showLoading(true, '⚡ กำลังเปิดลิงก์สั้น M7 ค่าย...');
   try {
     const customApiUrl = (safeGetItem(CUSTOM_API_KEY) || '').trim();
@@ -1931,7 +2245,6 @@ async function loadFromShortSlug(slug) {
 
 // Load by Compact Deflate-Raw Hash (#c=...)
 async function loadFromCompressedHash(encoded) {
-  if (!isGeneratedShareHash() && !enforceOwnerGuard()) { showLoading(false); return; }
   showLoading(true, '🌐 กำลังเปิดหน้าเว็บ M7 ค่าย...');
   try {
     const jsonStr = await decompressCompactPayload(encoded);
@@ -1953,7 +2266,6 @@ async function loadFromCompressedHash(encoded) {
 
 // Legacy #share= support
 async function loadFromPublicShareHash(encoded) {
-  if (!isGeneratedShareHash() && !enforceOwnerGuard()) { showLoading(false); return; }
   showLoading(true, '🌐 กำลังเปิดหน้าเว็บ...');
   try {
     let cleaned = (encoded || '').replace(/\s+/g, '');
@@ -1977,7 +2289,6 @@ async function loadFromPublicShareHash(encoded) {
 }
 
 async function loadFromLocalProject(projId) {
-  if (!isGeneratedShareHash() && !enforceOwnerGuard()) { showLoading(false); return; }
   const record = await getProjectFromDB(projId);
   if (!record) { showLoading(true, '', '⚠️ ไม่พบข้อมูลโปรเจกต์นี้'); return; }
   if (isLinkExpired(record.expiresAt)) {
@@ -1990,6 +2301,7 @@ async function loadFromLocalProject(projId) {
 }
 
 function saveShareSettings() {
+  if (!ensureOwnerAccess('บันทึกการตั้งค่าลิงก์')) return;
   const baseVal = document.getElementById('customBaseUrlInput').value.trim();
   const modeVal = document.getElementById('linkEngineModeSelect').value;
   const apiVal = document.getElementById('customApiUrlInput').value.trim();
@@ -2009,6 +2321,7 @@ function saveShareSettings() {
 }
 
 function clearShareSettings() {
+  if (!ensureOwnerAccess('ล้างการตั้งค่าลิงก์')) return;
   safeRemoveItem(CUSTOM_BASE_KEY);
   safeRemoveItem(LINK_MODE_KEY);
   safeRemoveItem(CUSTOM_API_KEY);
@@ -2037,6 +2350,7 @@ async function getProjectFromDB(id) { const all = await getAllProjectsFromDB(); 
 async function getProjectBySlug(slug) { const all = await getAllProjectsFromDB(); return all.find(function(p) { return p.slug === slug; }); }
 
 async function deleteProjectById(id) {
+  if (!ensureOwnerAccess('ลบโปรเจกต์')) return;
   inMemoryProjects = inMemoryProjects.filter(function(p) { return p.id !== id; });
   try { const db = await openDB(); await new Promise(function(res) { const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).delete(id); tx.oncomplete = res; }); } catch (e) {}
   const fallback = JSON.parse(safeGetItem('zipsandbox_fallback_db') || '{}'); delete fallback[id]; safeSetItem('zipsandbox_fallback_db', JSON.stringify(fallback));
@@ -2065,6 +2379,7 @@ async function renderSavedList() {
 function copySavedUrl(url) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function() { showToast('📋 คัดลอกลิงก์สั้นแล้ว!'); }); }
 
 async function loadSavedIntoEditor(id) {
+  if (!ensureOwnerAccess('เปิดโปรเจกต์')) return;
   const p = await getProjectFromDB(id);
   if (!p) return;
   currentProjectId = p.id;
@@ -2087,7 +2402,7 @@ function renderAccountModal() {
   const body = document.getElementById('accountModalBody');
   const acc = getUserAccount();
   if (!acc) {
-    body.innerHTML = '<div class="info-box">สมัครสมาชิกด้วยอีเมลเพื่อผูกโปรเจกต์ทั้งหมดเข้ากับบัญชี M7 ค่าย ของคุณ</div><div class="field-group"><label>ชื่อผู้ใช้งาน</label><input type="text" id="regName" class="input-box" placeholder="เช่น M7Admin" /></div><div class="field-group"><label>อีเมลของคุณ</label><input type="email" id="regEmail" class="input-box" placeholder="example@gmail.com" /></div><div class="field-group"><label>รหัสผ่าน (อย่างน้อย 4 ตัวอักษร)</label><input type="password" id="regPass" class="input-box" /></div><button class="btn-primary" style="justify-content:center;padding:10px;font-size:13px;" onclick="registerEmailAccount()">✨ สมัครสมาชิก & ผูกอีเมลทันที</button><div style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;text-align:center;"><button style="width:100%;justify-content:center;" onclick="triggerBackupRestore()">📥 กู้คืนบัญชีและโปรเจกต์จากไฟล์สำรอง</button></div>';
+    body.innerHTML = '<div class="info-box">สมัครสมาชิกด้วยอีเมลเจ้าของเพื่อผูกโปรเจกต์ทั้งหมดและยืนยันสิทธิ์เข้าใช้งานตัวเว็บหลัก</div><div class="field-group"><label>ชื่อผู้ใช้งาน</label><input type="text" id="regName" class="input-box" placeholder="เช่น M7Admin" /></div><div class="field-group"><label>อีเมลของคุณ</label><input type="email" id="regEmail" class="input-box" placeholder="กรอกอีเมลเจ้าของ" /></div><div class="field-group"><label>รหัสผ่าน (อย่างน้อย 4 ตัวอักษร)</label><input type="password" id="regPass" class="input-box" /></div><button class="btn-primary" style="justify-content:center;padding:10px;font-size:13px;" onclick="registerEmailAccount()">✨ สมัครสมาชิก & ผูกอีเมลทันที</button><div style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;text-align:center;"><button style="width:100%;justify-content:center;" onclick="triggerBackupRestore()">📥 กู้คืนบัญชีและโปรเจกต์จากไฟล์สำรอง</button></div>';
   } else {
     body.innerHTML = '<div style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);border-radius:12px;padding:14px;"><div style="font-size:11px;color:#34d399;font-weight:700;margin-bottom:4px;">● สถานะบัญชี: ยืนยันอีเมลแล้ว</div><div style="font-size:16px;font-weight:700;">' + escapeHtml(acc.name) + '</div><div style="font-size:13px;color:#cbd5e1;">📧 ' + escapeHtml(acc.email) + '</div><div style="font-size:11px;color:#94a3b8;margin-top:6px;">ซิงก์ข้อมูลล่าสุด: ' + escapeHtml(acc.lastSync || acc.createdAt) + '</div></div><button class="btn-primary" style="justify-content:center;padding:10px;" onclick="sendSummaryToEmail()">📨 ส่งลิงก์และโปรเจกต์ทั้งหมดเข้าอีเมลนี้</button><button class="btn-success" style="justify-content:center;padding:10px;" onclick="exportFullBackupFile()">💾 ดาวน์โหลดไฟล์สำรอง (.json)</button><button style="justify-content:center;padding:10px;" onclick="triggerBackupRestore()">📥 นำเข้าไฟล์สำรอง (.json)</button><button class="btn-danger" style="justify-content:center;margin-top:6px;" onclick="logoutEmailAccount()">ออกจากระบบบัญชีนี้</button>';
   }
@@ -2100,10 +2415,19 @@ function registerEmailAccount() {
   if (!email || !email.includes('@') || !email.includes('.')) return alert('กรุณากรอกรูปแบบอีเมลให้ถูกต้อง');
   if (pass.length < 4) return alert('กรุณาตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร');
   const account = { name: name || email.split('@')[0], email: email, passHash: btoa(pass), createdAt: new Date().toLocaleString('th-TH'), lastSync: new Date().toLocaleString('th-TH') };
-  safeSetItem(ACCOUNT_KEY, JSON.stringify(account)); updateAccountUI(); renderAccountModal(); showToast('🎉 สมัครสมาชิกและผูกอีเมลเรียบร้อย!');
+  safeSetItem(ACCOUNT_KEY, JSON.stringify(account));
+  if (normalizeEmail(email) === AUTHORIZED_OWNER_EMAIL) {
+    safeSetItem(OWNER_SESSION_KEY, JSON.stringify({ verified: true, email: AUTHORIZED_OWNER_EMAIL, verifiedAt: new Date().toISOString() }));
+  }
+  updateAccountUI(); syncOwnerLockUI(); renderAccountModal(); showToast('🎉 สมัครสมาชิกและผูกอีเมลเรียบร้อย!');
 }
 
-function logoutEmailAccount() { if (!confirm('ต้องการออกจากระบบบัญชีอีเมลนี้ใช่หรือไม่?')) return; safeRemoveItem(ACCOUNT_KEY); updateAccountUI(); renderAccountModal(); }
+function logoutEmailAccount() {
+  if (!confirm('ต้องการออกจากระบบบัญชีอีเมลนี้ใช่หรือไม่?')) return;
+  safeRemoveItem(ACCOUNT_KEY);
+  safeRemoveItem(OWNER_SESSION_KEY);
+  updateAccountUI(); syncOwnerLockUI(); renderAccountModal();
+}
 
 async function sendSummaryToEmail() {
   const acc = getUserAccount(); if (!acc) return;
@@ -2115,20 +2439,27 @@ async function sendSummaryToEmail() {
 }
 
 async function exportFullBackupFile() {
+  if (!ensureOwnerAccess('สำรองข้อมูล')) return;
   const acc = getUserAccount(); const projects = await getAllProjectsFromDB();
   const blob = new Blob([JSON.stringify({ account: acc, projects: projects, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'm7camp-backup-' + (acc ? acc.name : 'user') + '.json'; a.click();
   showToast('💾 ดาวน์โหลดไฟล์สำรองเรียบร้อย!');
 }
 
-function triggerBackupRestore() { const inp = document.getElementById('backupImportInput'); inp.value = ''; inp.click(); }
+function triggerBackupRestore() { if (!ensureOwnerAccess('นำเข้าไฟล์สำรอง')) return; const inp = document.getElementById('backupImportInput'); inp.value = ''; inp.click(); }
 document.getElementById('backupImportInput').addEventListener('change', async function(e) {
   const file = e.target.files[0]; if (!file) return;
   try {
     const data = JSON.parse(await file.text());
-    if (data.account) { safeSetItem(ACCOUNT_KEY, JSON.stringify(data.account)); updateAccountUI(); }
+    if (data.account) {
+      safeSetItem(ACCOUNT_KEY, JSON.stringify(data.account));
+      if (normalizeEmail(data.account.email) === AUTHORIZED_OWNER_EMAIL) {
+        safeSetItem(OWNER_SESSION_KEY, JSON.stringify({ verified: true, email: AUTHORIZED_OWNER_EMAIL, verifiedAt: new Date().toISOString() }));
+      }
+      updateAccountUI();
+    }
     if (Array.isArray(data.projects)) { for (let i = 0; i < data.projects.length; i++) await saveProjectToDB(data.projects[i]); await refreshSavedCount(); }
-    renderAccountModal(); showToast('✅ กู้คืนบัญชีและโปรเจกต์ทั้งหมดสำเร็จ!');
+    renderAccountModal(); syncOwnerLockUI(); showToast('✅ กู้คืนบัญชีและโปรเจกต์ทั้งหมดสำเร็จ!');
   } catch (err) { alert('ไฟล์สำรองไม่ถูกต้อง'); }
 });
 </script>
